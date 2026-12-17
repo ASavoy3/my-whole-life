@@ -1,5 +1,5 @@
-# My whole life
+# Our planner
 
-A personal life planner: schedule, trackers, habits, skin & hair, meals, notebook, money and rules in one place.
+A shared planner for two: each of your days, plans together, dinners and groceries, and notes to each other. Updates live on both phones.
 
-Everything you enter is saved only in your own browser. Nothing is sent anywhere.
+Open it with your private link (the one with ?s=...). Anyone with that link can see and change your planner, so keep it between you two.
