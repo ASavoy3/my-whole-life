@@ -139,7 +139,7 @@ main.ho>*{animation:hand .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc
 .mi:hover,.mi:focus-visible{background:var(--soft)}.mt{padding:8px 12px 8px;border-top:1px solid var(--line);margin-top:4px}.mt .chips{margin-top:6px}
 .toasts{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%);z-index:50;width:min(92vw,380px);height:0}
 .toast{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--bg);border-radius:18px;padding:10px 10px 10px 16px;min-height:52px;box-shadow:0 10px 28px rgb(20 5 30/.3);transition:transform .35s var(--spring),opacity .25s;transform-origin:bottom center}
-.toast span{flex:1;font-size:14px}.tbtn{border:0;background:color-mix(in srgb,var(--bg) 18%,transparent);color:var(--bg);font-weight:700;border-radius:99px;padding:0 14px;min-height:36px}
+.toast span{flex:1;font-size:14px}.toasts.open .toast{opacity:1!important}.tbtn{border:0;background:color-mix(in srgb,var(--bg) 18%,transparent);color:var(--bg);font-weight:700;border-radius:99px;padding:0 14px;min-height:36px}
 .hero{background:var(--card);border-radius:30px;padding:28px 22px;box-shadow:var(--sh);margin-top:20px}
 .hero h1{font-family:var(--serif);font-weight:400;font-size:48px;line-height:1;margin:0 0 10px}
 .who{display:grid;gap:10px;margin-top:16px}.who button{display:flex;align-items:center;gap:14px;border:0;background:var(--soft);border-radius:20px;padding:14px 16px;font-size:18px;font-weight:600;min-height:64px;text-align:left}
@@ -212,13 +212,15 @@ const IN=p=>(NM(p).trim()[0]||'?').toUpperCase();
 const av=(p,i=0)=>`<span class="av" style="background:${COL[p]};--i:${i}" aria-hidden="true">${esc(IN(p))}</span>`;
 function avs(ps,cls=''){return`<button class="avs ${cls}" data-act="fan" aria-label="${esc(ps.map(NM).join(' and '))}">${ps.map((p,i)=>av(p,i)).join('')}<span class="avn" aria-hidden="true">${esc(ps.map(NM).join(' & '))}</span></button>`}
 const W=(path,data)=>DB.set(SP+'/'+path,data);
-function log(txt,kind=''){W('acts/'+uid(),{by:ME,txt,kind,at:Date.now()})}
+function log(txt,kind='',key){W('acts/'+(key?ME+'_'+key:uid()),{by:ME,txt,kind,at:Date.now()})}
+const unlog=key=>DB.del(SP+'/acts/'+ME+'_'+key);
 const seedList=()=>[['07:00','Wake up & drink water'],['','Make the bed'],['','Move for 20 minutes'],['12:30','Lunch break'],['','10-minute tidy'],['21:30','Phone away, read'],['22:30','Lights out']].map(([t,txt])=>({id:uid(6),t,txt}));
 
 /* ---------- rendering ---------- */
 let rq=0;const R=()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;render()})};
 function render(){const m=$('main'),a=document.activeElement;let keep=null;
  if(a&&a.id&&m.contains(a)&&/INPUT|TEXTAREA/.test(a.tagName))keep={id:a.id,v:a.value,s:a.selectionStart,e:a.selectionEnd};
+ const drafts={};m.querySelectorAll('form input[id]').forEach(i=>{drafts[i.id]=i.value});
  const ready=D.space!==undefined&&!(D.space===null&&D.spaceCache);
  if(!ready){m.innerHTML=skel();$('nav').hidden=true;bar();return}
  if(D.space===null){m.innerHTML=vMissing();$('nav').hidden=true;bar();return}
@@ -227,6 +229,7 @@ function render(){const m=$('main'),a=document.activeElement;let keep=null;
  const h=location.hash.slice(1);tab=['today','plans','meals'].includes(h)?h:'today';
  m.innerHTML=({today:vToday,plans:vPlans,meals:vMeals})[tab]();$('nav').hidden=false;bar();
  document.querySelectorAll('#nav a').forEach(x=>{if(x.getAttribute('href')=='#'+tab)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
+ for(const id in drafts){const n=$(id);if(n&&n.form)n.value=drafts[id]}
  if(keep){const n=$(keep.id);if(n){n.value=keep.v;n.focus({preventScroll:true});try{n.setSelectionRange(keep.s,keep.e)}catch(e){}}}
  after();
  if(first){first=false;handoff()}}
@@ -248,7 +251,7 @@ function dayStats(p){const items=(D.me[p]&&D.me[p].items)||[],d=D.day[p]||{},c=d
 function vToday(){const p=view=='me'?ME:THEM(),mine=p==ME,S=dayStats(p),hr=new Date().getHours();
  const g=(hr<5?'Still up':hr<12?'Good morning':hr<17?'Good afternoon':'Good evening')+`, <i>${esc(NM(ME))}</i>`;
  const news=D.acts.filter(a=>a.by==THEM()&&Date.now()-a.at<3*864e5).slice(0,3),seen=+LS.get('op-seen-'+SID)||0;
- const invite=!LS.get('op-invited-'+SID)&&!D.acts.some(a=>a.by==THEM());
+ const invite=ME=='a'&&!LS.get('op-invited-'+SID)&&!D.acts.some(a=>a.by==THEM());
  const list=E.list&&mine?editList():S.items.length?`<ul class="ls">${S.items.map(it=>{const on=!!S.c[it.id];return`<li class="row${on?' done':''}"${mine?` data-x="" data-tg="1" data-id="${it.id}"`:''}>${mine?`<span class="sbg" aria-hidden="true"><span class="dn">${on?'Undo':'Done'}</span><span class="dl"></span></span>`:''}<div class="fg">${mine?`<button class="ck${on?' on':''}" data-act="tg" data-id="${it.id}" aria-pressed="${on}" aria-label="${esc(it.txt)}">${CHK}</button>`:`<span class="ck${on?' on':''}" aria-hidden="true">${CHK}</span>`}<div class="tx"><b>${esc(it.txt)}</b>${!mine?`<span class="sr-only">${on?', done':', not done yet'}</span>`:''}</div>${it.t?`<span class="tm" style="text-align:right">${fmtT(it.t)}</span>`:''}</div></li>`}).join('')}</ul>`:`<p class="empty">${mine?'Your list is empty. Tap Edit list to add things.':esc(NM(p))+' hasn\u2019t added anything yet.'}</p>`;
  const C=2*Math.PI*30;
  return`<h1 class="hi" id="hd">${g}</h1><p class="sub">${fmtDay(today())}</p>
@@ -309,13 +312,14 @@ function after(){glideAll();odoRun();ringRun();if(POP){const p=document.querySel
 
 /* ---------- toasts ---------- */
 const TS=[];
-function layoutT(){const ex=$('toasts').matches(':hover');let y=0;TS.forEach((el,i)=>{el.style.zIndex=10-i;if(ex){el.style.transform=`translateY(${-y}px)`;el.style.opacity=1;y+=el.offsetHeight+8}else{el.style.transform=`translateY(${-i*12}px) scale(${(1-i*.05).toFixed(2)})`;el.style.opacity=i>2?0:1}})}
-function kill(el){const i=TS.indexOf(el);if(i<0)return;TS.splice(i,1);clearTimeout(el._t);el.style.pointerEvents='none';el.style.opacity=0;el.style.transform+=' translateY(12px)';setTimeout(()=>el.remove(),300);layoutT()}
+function layoutT(){const ex=$('toasts').matches(':hover')||$('toasts').classList.contains('open');let y=0;TS.forEach((el,i)=>{el.style.zIndex=10-i;if(ex){el.style.transform=`translateY(${-y}px)`;el.style.opacity=1;y+=el.offsetHeight+8}else{el.style.transform=`translateY(${-i*12}px) scale(${(1-i*.05).toFixed(2)})`;el.style.opacity=i>2?0:1}})}
+function kill(el){const i=TS.indexOf(el);if(i<0)return;if(TS.length<=2)$('toasts').classList.remove('open');TS.splice(i,1);clearTimeout(el._t);el.style.pointerEvents='none';el.style.opacity=0;el.style.transform+=' translateY(12px)';setTimeout(()=>el.remove(),300);layoutT()}
 function toast(msg,o={}){const el=document.createElement('div');el.className='toast';const t=document.createElement('span');t.textContent=msg;el.append(t);
  if(o.undo){const b=document.createElement('button');b.className='tbtn';b.textContent='Undo';b.onclick=()=>{kill(el);o.undo();toast('Brought it back')};el.append(b)}
  el.style.opacity=0;el.style.transform='translateY(24px) scale(.9)';$('toasts').append(el);TS.unshift(el);while(TS.length>4)kill(TS[TS.length-1]);requestAnimationFrame(()=>requestAnimationFrame(layoutT));
  const arm=()=>{clearTimeout(el._t);el._t=setTimeout(()=>kill(el),o.undo?6500:3500)};arm();el.addEventListener('pointerenter',e=>{if(e.pointerType=='mouse')clearTimeout(el._t)});el.addEventListener('pointerleave',e=>{if(e.pointerType=='mouse')arm()})}
-$('toasts').addEventListener('pointerenter',e=>{if(e.pointerType=='mouse')layoutT()});$('toasts').addEventListener('pointerleave',e=>{if(e.pointerType=='mouse')setTimeout(layoutT,0)});
+$('toasts').addEventListener('pointerenter',e=>{if(e.pointerType=='mouse')layoutT()});
+$('toasts').addEventListener('click',e=>{if(e.target.closest('.tbtn')||TS.length<2)return;const t=$('toasts');t.classList.toggle('open');TS.forEach(el=>{clearTimeout(el._t);el._t=setTimeout(()=>kill(el),6500)});layoutT();clearTimeout(t._o);t._o=setTimeout(()=>{t.classList.remove('open');layoutT()},6000)});$('toasts').addEventListener('pointerleave',e=>{if(e.pointerType=='mouse')setTimeout(layoutT,0)});
 
 /* ---------- small animations ---------- */
 function collapse(el,slid){return new Promise(r=>{if(!el||RM()){r();return}const cs=getComputedStyle(el),h=el.offsetHeight;el.style.overflow='hidden';
@@ -346,6 +350,7 @@ const swH=(k,on,label)=>`<div class="swr"><span id="l-${k}">${label}</span><butt
 function openSet(from){const fr=from&&from.getBoundingClientRect();closeMenu();const ov=$('ov');ov.hidden=false;
  ov.innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="st"><header><h2 id="st">Settings</h2><button class="x" data-act="close" aria-label="Close">\u00d7</button></header>
  <h3>Your link</h3><p class="meta" style="margin:0 0 8px">You both use this same link. Anyone who has it can see and change the planner, so keep it between you two.</p><input class="fld" id="lnk" readonly value="${esc(link())}" aria-label="Planner link"><div style="margin-top:8px"><button class="btn me" id="cpBtn" data-act="copylink">Copy link</button></div>
+ <h3>On your phone</h3><p class="meta" style="margin:0">Open the link in Safari, tap Share, then Add to Home Screen. Always open it from that icon.</p>
  <h3>Names</h3><div class="two"><input class="fld" id="nmA" data-name="a" value="${esc(NM('a'))}" aria-label="First person\u2019s name" style="box-shadow:inset 4px 0 0 ${COL.a}"><input class="fld" id="nmB" data-name="b" value="${esc(NM('b'))}" aria-label="Second person\u2019s name" style="box-shadow:inset 4px 0 0 ${COL.b}"></div>
  <h3>This phone belongs to</h3><div class="chips" data-glide="iam">${['a','b'].map(p=>`<button class="chip" data-act="iam" data-p="${p}" aria-pressed="${ME==p}">${esc(NM(p))}</button>`).join('')}</div>
  <h3>Motion</h3>${swH('calm',!!PR.calm,'Calmer animations')}</div>`;
@@ -360,8 +365,8 @@ async function delItem(id,el){const items=myItems(),i=items.findIndex(x=>x.id==i
 async function delPlan(id,el,slid){const p=D.plans.find(x=>x.id==id);if(!p)return;await collapse(el,slid);const{id:_,...data}=p;D.plans=D.plans.filter(x=>x.id!=id);DB.del(SP+'/plans/'+id);R();toast(`Deleted \u201c${p.txt}\u201d`,{undo:()=>W('plans/'+id,data)})}
 async function delGroc(id,el,slid){const g=D.groc.find(x=>x.id==id);if(!g)return;await collapse(el,slid);const{id:_,...data}=g;D.groc=D.groc.filter(x=>x.id!=id);DB.del(SP+'/groc/'+id);R();toast(`Deleted \u201c${g.txt}\u201d`,{undo:()=>W('groc/'+id,data)})}
 function tgItem(id){const c=(D.day[ME]&&D.day[ME].checks)||{},on=!c[id];D.day[ME]={...D.day[ME],checks:{...c,[id]:on}};W(`days/${ME}_${sel}`,{checks:{[id]:on},d:sel});POP=`.ck[data-act=tg][data-id="${id}"]`;R();
- const S=dayStats(ME);if(on&&S.items.length&&S.done==S.items.length&&sel==today())log('finished everything on their list today','done')}
-function tgGroc(id){const g=D.groc.find(x=>x.id==id);if(!g)return;const on=!g.done;g.done=on;g.doneBy=on?ME:'';W('groc/'+id,{done:on,doneBy:on?ME:''});POP=`.ck[data-act=gtg][data-id="${id}"]`;R();if(on)log(`got ${g.txt}`,'groc')}
+ const S=dayStats(ME);if(on&&S.items.length&&S.done==S.items.length&&sel==today())log('finished everything on their list today','done','done_'+sel)}
+function tgGroc(id){const g=D.groc.find(x=>x.id==id);if(!g)return;const on=!g.done;g.done=on;g.doneBy=on?ME:'';W('groc/'+id,{done:on,doneBy:on?ME:''});POP=`.ck[data-act=gtg][data-id="${id}"]`;R();if(on)log(`got ${g.txt}`,'groc','got_'+id);else unlog('got_'+id)}
 async function copyLink(btn){let ok=true;try{await navigator.clipboard.writeText(link())}catch(e){ok=false}await progress(btn);if(ok)toast(`Link copied. Send it to ${NM(THEM())}.`);else{if($('ov').hidden)openSet(btn);const l=$('lnk');if(l){l.focus();l.select()}toast('Copy the link from the box.')}}
 
 let swallow=false;
@@ -380,7 +385,7 @@ document.addEventListener('click',e=>{
  case'view':view=Dt.v;R();return;
  case'day':sel=dk(addD(pd(sel),+Dt.n));subDays();R();return;
  case'water':{const n=+Dt.n,w=(D.day[ME]&&D.day[ME].water)||0,v=w==n?n-1:n;D.day[ME]={...D.day[ME],water:v};W(`days/${ME}_${sel}`,{water:v,d:sel});POP=`.drop[data-n="${n}"]`;R();return}
- case'mood':{const cur=D.day[ME]&&D.day[ME].mood,v=cur==Dt.v?'':Dt.v;D.day[ME]={...D.day[ME],mood:v};W(`days/${ME}_${sel}`,{mood:v,d:sel});R();if(v&&sel==today())log(`is feeling ${v.toLowerCase()}`,'mood');return}
+ case'mood':{const cur=D.day[ME]&&D.day[ME].mood,v=cur==Dt.v?'':Dt.v;D.day[ME]={...D.day[ME],mood:v};W(`days/${ME}_${sel}`,{mood:v,d:sel});R();if(sel==today()){if(v)log(`is feeling ${v.toLowerCase()}`,'mood','mood_'+sel);else unlog('mood_'+sel)}return}
  case'heart':{b.classList.remove('pop','full');void b.offsetWidth;if(!RM())b.classList.add('pop');b.classList.add('full');log('sent you a heart','heart');toast(`Heart sent to ${NM(THEM())}`);setTimeout(()=>{if(b.isConnected)b.classList.remove('full','pop')},2600);return}
  case'fan':b.classList.toggle('open');return;
  case'addplan':addOpen=!addOpen;who='both';R();if(addOpen)setTimeout(()=>{const w=$('pWhat');w&&w.focus()},30);return;
@@ -407,7 +412,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
  if(f.id=='planf'){const txt=v('txt'),d=String(fd.get('d')||today()),t=String(fd.get('t')||'');if(!txt)return;const w=who;await progress($('planBtn'));const id=uid(),p={txt,d,t,who:w,by:ME,at:Date.now()};D.plans=[...D.plans,{id,...p}];W('plans/'+id,p);log(`added a plan: ${txt} (${rel(d)}${t?' at '+fmtT(t):''})`,'plan');addOpen=false;setTimeout(R,RM()?0:450);return}
 });
 document.addEventListener('change',e=>{const t=e.target,Dt=t.dataset;
- if(Dt.meal){const k=Dt.meal,val=t.value.trim(),old=(D.meals[k]||{}).dinner||'';if(val==old)return;D.meals[k]={dinner:val,by:ME};W('meals/'+k,{dinner:val,by:ME,at:Date.now()});if(val)log(`planned dinner for ${rel(k)}: ${val}`,'meal');R();return}
+ if(Dt.meal){const k=Dt.meal,val=t.value.trim(),old=(D.meals[k]||{}).dinner||'';if(val==old)return;D.meals[k]={dinner:val,by:ME};W('meals/'+k,{dinner:val,by:ME,at:Date.now()});if(val)log(`planned dinner for ${rel(k)}: ${val}`,'meal','meal_'+k);else unlog('meal_'+k);R();return}
  if(Dt.ef){const items=myItems(),it=items.find(x=>x.id==Dt.id);if(!it)return;it[Dt.ef]=t.value;saveItems(items);return}
  if(Dt.name){const val=t.value.trim();if(!val)return;DB.set(SP,{people:{[Dt.name]:{name:val}}});return}
 });
