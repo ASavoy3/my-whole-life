@@ -144,6 +144,33 @@ main.ho>*{animation:hand .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc
 .hero h1{font-family:var(--serif);font-weight:400;font-size:48px;line-height:1;margin:0 0 10px}
 .who{display:grid;gap:10px;margin-top:16px}.who button{display:flex;align-items:center;gap:14px;border:0;background:var(--soft);border-radius:20px;padding:14px 16px;font-size:18px;font-weight:600;min-height:64px;text-align:left}
 .who .av{width:40px;height:40px;font-size:16px}
+.wall{background:var(--card);border-radius:28px;box-shadow:var(--sh);margin-top:14px;overflow:hidden;touch-action:pan-y}
+.wpic{position:relative;aspect-ratio:2/1;overflow:hidden;background:var(--soft)}
+.wpic>svg,.wpic>img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+.wpic::before{content:"";position:absolute;inset:0;z-index:1;background:light-dark(transparent,rgb(10 8 25/.25));pointer-events:none}
+.wpic::after{content:"";position:absolute;inset:auto 0 0 0;height:62%;background:linear-gradient(transparent,rgb(10 5 20/.3) 45%,rgb(10 5 20/.62));pointer-events:none}
+.wcap{position:absolute;left:18px;bottom:12px;z-index:1;color:#fff;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:2px;text-shadow:0 1px 2px rgb(0 0 0/.55),0 2px 14px rgb(0 0 0/.4)}
+.wcap h2{font-family:var(--serif);font-weight:400;font-size:clamp(36px,10vw,50px);line-height:1;margin:0}.wcap span{font-size:16px;font-weight:700}
+.wnav{position:absolute;z-index:2;bottom:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgb(255 255 255/.78);color:#1c1a29;font-size:22px;display:grid;place-items:center;padding:0;box-shadow:0 2px 10px rgb(0 0 0/.15)}
+.wnav.l{right:62px}.wnav.r{right:12px}
+.wtools{position:absolute;z-index:2;right:10px;top:10px;display:flex;gap:6px}
+.wt{backdrop-filter:blur(6px);display:grid;place-items:center;border:0;border-radius:50%;background:rgb(255 255 255/.8);color:#1c1a29;width:44px;height:44px;padding:0;box-shadow:0 2px 10px rgb(0 0 0/.15)}.wt svg{width:20px;height:20px}.wt.busy{animation:tw 1s ease-in-out infinite}
+.cgrid{padding:12px 10px 10px}
+.cwk,.cdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.cwk span{text-align:center;font-size:12px;font-weight:700;color:var(--mute);padding-bottom:4px}
+.cday{position:relative;border:0;background:none;border-radius:14px;min-height:58px;padding:4px 2px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink)}
+.cday .cn{font-size:15px;font-weight:600;width:28px;height:28px;display:grid;place-items:center;border-radius:50%}
+.cday.out{opacity:.35}.cday.now .cn{background:var(--me);color:#fff}
+.cday[aria-pressed=true]{background:var(--soft)}.cday[aria-pressed=true] .cn{box-shadow:inset 0 0 0 2px var(--me)}.cday.now[aria-pressed=true] .cn{box-shadow:none}
+.cdots{display:flex;gap:3px}.cdots i{width:8px;height:8px;border-radius:50%}
+.ctx{display:none;font-size:11px;line-height:1.2;color:var(--mute);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
+@media(min-width:520px){.cday{min-height:72px}.ctx{display:block}}
+.fall{animation:fall var(--d) linear infinite;animation-delay:var(--dl)}@keyframes fall{from{transform:translate(0,-210px)}to{transform:translate(var(--sx),10px)}}
+.rise{animation:rise var(--d) linear infinite;animation-delay:var(--dl)}@keyframes rise{from{transform:translateY(40px);opacity:0}15%{opacity:1}to{transform:translateY(-200px);opacity:0}}
+.tw{animation:tw var(--d) ease-in-out infinite;animation-delay:var(--dl)}@keyframes tw{50%{opacity:.25}}
+.pop{animation:pop var(--d) ease-out infinite;animation-delay:var(--dl);transform-box:view-box}@keyframes pop{0%{transform:scale(.2);opacity:0}15%{opacity:1}70%{opacity:1}100%{transform:scale(1.15);opacity:0}}
+.flut{animation:flut var(--d) ease-in-out infinite alternate}@keyframes flut{to{transform:translate(8px,-6px)}}
+.fly{animation:flut 3s ease-in-out infinite alternate}
 .navadd{position:relative;z-index:1;flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--me);color:#fff;display:grid;place-items:center;margin-left:4px;padding:0}.navadd svg{width:22px;height:22px}
 .ask{display:flex;align-items:center;gap:6px;background:var(--card);box-shadow:var(--sh);border-radius:99px;padding:6px;margin-top:16px}
 .askb{flex:1;border:0;background:none;text-align:left;color:var(--mute);font-size:16px;min-height:48px;padding:0 12px;border-radius:99px}
@@ -166,6 +193,7 @@ main.ho>*{animation:hand .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc
 <a href="#meals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 12h16a8 8 0 0 1-16 0z"/><path d="M9 8c0-1.5 1-1.5 1-3M13.5 8c0-1.5 1-1.5 1-3"/></svg>Meals</a>
 <button class="navadd" data-act="ask" aria-label="Add anything by typing or talking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 </nav>
+<input type="file" id="photoIn" accept="image/*" hidden>
 <div class="ov" id="ov" hidden></div>
 <div class="sheet" id="sheet" hidden></div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
@@ -293,14 +321,105 @@ function vNotes(){const ns=[...D.notes].sort((a,b)=>a.at-b.at).slice(-6);
  <form class="add" id="notef"><input class="fld" id="noteIn" name="txt" placeholder="Write to ${esc(NM(THEM()))}\u2026" aria-label="Write a note to ${esc(NM(THEM()))}" autocomplete="off" maxlength="500"><button class="btn me">Send</button></form></section>`}
 function heartBtn(big){const id=big?'hcb':'hcs';return`<button class="heart${big?' full':''}" ${big?'aria-hidden="true" tabindex="-1"':`data-act="heart" aria-label="Send ${esc(NM(THEM()))} a heart"`}><svg viewBox="0 0 24 24" aria-hidden="true"><defs><clipPath id="${id}"><path d="${HP}"/></clipPath></defs><g clip-path="url(#${id})"><g class="lq"><path class="wv" d="M0 4.5 Q6 1.5 12 4.5 T24 4.5 T36 4.5 T48 4.5 V30 H0Z"/></g></g><path class="ho" d="${HP}"/></svg></button>`}
 
-/* ---------- Plans ---------- */
-function vPlans(){const t=today(),ps=D.plans.filter(p=>p.d>=t).sort((a,b)=>(a.d+(a.t||'99')).localeCompare(b.d+(b.t||'99'))),g={};ps.forEach(p=>(g[p.d]=g[p.d]||[]).push(p));
- const whoP=w=>w=='both'?[ME,THEM()]:[w];
+/* ---------- 12 month pictures, drawn in code (original illustrations) ---------- */
+const MFULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function scene(m){const r=rng(m*977+13),P='s'+m,W=400,H=200;let defs='',out='';
+ const grad=(id,stops,x2=0,y2=1)=>{defs+=`<linearGradient id="${P}${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${stops.map((c,i)=>`<stop offset="${i/(stops.length-1)}" stop-color="${c}"/>`).join('')}</linearGradient>`;return`url(#${P}${id})`};
+ const glow=(id,c)=>{defs+=`<radialGradient id="${P}${id}"><stop offset="0" stop-color="${c}" stop-opacity=".55"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;return`url(#${P}${id})`};
+ const sky=st=>{out+=`<rect width="${W}" height="${H}" fill="${grad('sky',st)}"/>`};
+ const ridge=(y,amp,fill,step=46)=>{const pts=[];for(let x=-step;x<=W+step;x+=step)pts.push([x,y+(r()*2-1)*amp]);let d=`M${-step},${H} L${pts[0][0]},${pts[0][1].toFixed(1)}`;for(let i=1;i<pts.length;i++){const[a,b]=pts[i-1],[c,e]=pts[i];d+=` Q${a},${b.toFixed(1)} ${((a+c)/2).toFixed(1)},${((b+e)/2).toFixed(1)}`}out+=`<path d="${d} L${W+step},${H} Z" fill="${fill}"/>`};
+ const sun=(x,y,rad,c,g=c)=>{out+=`<circle cx="${x}" cy="${y}" r="${rad*2.6}" fill="${glow('g'+x,g)}"/><circle cx="${x}" cy="${y}" r="${rad}" fill="${c}"/>`};
+ const stars=(n,maxY)=>{for(let i=0;i<n;i++)out+=`<circle class="tw" style="--d:${(2+r()*3).toFixed(1)}s;--dl:-${(r()*3).toFixed(1)}s" cx="${(r()*W).toFixed(0)}" cy="${(r()*maxY).toFixed(0)}" r="${(r()*1.1+.4).toFixed(1)}" fill="#fff"/>`};
+ const fall=(n,fn)=>{out+='<g>';for(let i=0;i<n;i++)out+=`<g class="fall" style="--d:${(6+r()*7).toFixed(1)}s;--dl:-${(r()*12).toFixed(1)}s;--sx:${((r()*2-1)*30).toFixed(0)}px">${fn(r()*W,r()*H)}</g>`;out+='</g>'};
+ const pine=(x,y,h,c,snow)=>{for(let i=0;i<3;i++){const w=h*(.6-i*.14),ty=y-h*(.42+i*.27),by=y-h*(i*.25);out+=`<path d="M${x.toFixed(1)},${ty.toFixed(1)} L${(x+w/2).toFixed(1)},${by.toFixed(1)} L${(x-w/2).toFixed(1)},${by.toFixed(1)}Z" fill="${c}"/>`;if(snow)out+=`<path d="M${x.toFixed(1)},${ty.toFixed(1)} L${(x+w*.17).toFixed(1)},${(ty+h*.1).toFixed(1)} Q${x.toFixed(1)},${(ty+h*.06).toFixed(1)} ${(x-w*.17).toFixed(1)},${(ty+h*.1).toFixed(1)}Z" fill="#fff"/>`}out+=`<rect x="${(x-h*.04).toFixed(1)}" y="${y}" width="${(h*.08).toFixed(1)}" height="${(h*.1).toFixed(1)}" fill="#4a3428"/>`};
+ const tree=(x,y,rad,c,hi)=>{out+=`<rect x="${(x-rad*.12).toFixed(1)}" y="${(y-rad*.3).toFixed(1)}" width="${(rad*.24).toFixed(1)}" height="${(rad*1.1).toFixed(1)}" fill="#6b4a33"/><circle cx="${x.toFixed(1)}" cy="${(y-rad*.8).toFixed(1)}" r="${rad.toFixed(1)}" fill="${c}"/><circle cx="${(x-rad*.3).toFixed(1)}" cy="${(y-rad*1.1).toFixed(1)}" r="${(rad*.5).toFixed(1)}" fill="${hi}" opacity=".8"/>`};
+ const heart=(x,y,s,c)=>`<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(2)})" d="M0,-3 C0,-10 -10,-10 -10,-3 C-10,3 0,8 0,10 C0,8 10,3 10,-3 C10,-10 0,-10 0,-3Z" fill="${c}"/>`;
+ const cloud=(x,y,s,o=.9)=>{out+=`<g fill="#fff" opacity="${o}" transform="translate(${x} ${y}) scale(${s})"><circle cx="0" cy="0" r="12"/><circle cx="14" cy="-6" r="15"/><circle cx="30" cy="0" r="11"/><rect x="0" y="0" width="30" height="11"/></g>`};
+ const house=(x,y,w,h,wall,roof,snow)=>{out+=`<rect x="${x}" y="${y-h}" width="${w}" height="${h}" fill="${wall}"/><path d="M${x-4},${y-h} L${x+w/2},${y-h-w*.5} L${x+w+4},${y-h}Z" fill="${roof}"/>${snow?`<path d="M${x-4},${y-h} L${x+w/2},${y-h-w*.5} L${x+w+4},${y-h} L${x+w+1},${y-h+3} L${x+w/2},${y-h-w*.5+4} L${x-1},${y-h+3}Z" fill="#fff"/>`:''}<rect x="${x+w*.18}" y="${y-h*.72}" width="${w*.24}" height="${h*.26}" fill="#ffd27a"/><rect x="${x+w*.58}" y="${y-h*.72}" width="${w*.24}" height="${h*.26}" fill="#ffd27a"/><rect x="${x+w*.4}" y="${y-h*.4}" width="${w*.2}" height="${h*.4}" fill="#5a3b2c"/>`};
+ switch(m){
+ case 0:{sky(['#8fb8e6','#cfe2f5','#eef5fb']);sun(325,48,13,'#fff8e6','#fff3c4');
+  const pk=[[20,70],[95,52],[170,80],[240,46],[320,74],[400,58]];let d='M-10,150';pk.forEach(([x,y],i)=>{d+=` L${x},${y} L${x+38},${118+(i%2)*10}`});out+=`<path d="${d} L410,150 L410,200 L-10,200Z" fill="#7d96bf"/>`;pk.forEach(([x,y])=>{out+=`<path d="M${x},${y} L${x+12},${y+22} L${x+5},${y+18} L${x-2},${y+24} L${x-9},${y+19} L${x-13},${y+22}Z" fill="#fff"/>`});
+  ridge(150,6,'#e6eef8');for(let i=0;i<9;i++)pine(20+i*46+r()*14,154+r()*8,34+r()*16,'#2f5d50',1);ridge(178,5,'#ffffff');for(let i=0;i<5;i++)pine(30+i*90+r()*30,190,50+r()*14,'#24493f',1);
+  fall(45,(x,y)=>`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(1+r()*1.6).toFixed(1)}" fill="#fff"/>`);break}
+ case 1:{sky(['#f2a2b9','#f9c9cf','#fde6da']);sun(200,128,30,'#fff3ea','#ffd6c9');ridge(138,8,'#eb9db3');ridge(158,8,'#dd7895');ridge(182,6,'#c45a7c');
+  for(let i=0;i<5;i++)tree(30+i*85+r()*20,184,10+r()*5,'#b54a6c','#e98aa5');
+  out+='<g>';for(let i=0;i<16;i++){const c=['#e5487a','#ff8fab','#ffffff','#d23a6c','#ffb3c6'][i%5];out+=`<g class="rise" style="--d:${(9+r()*8).toFixed(1)}s;--dl:-${(r()*16).toFixed(1)}s">${heart(r()*W,60+r()*150,.5+r()*.8,c)}</g>`}out+='</g>';break}
+ case 2:{sky(['#9fd0f0','#d7eefa','#f2fbff']);[['#ff6b6b',120],['#ffa94d',113],['#ffe066',106],['#69db7c',99],['#4dabf7',92],['#9775fa',85]].forEach(([c,rad])=>{out+=`<path d="M${200-rad*1.6},170 A${rad*1.6},${rad*1.3} 0 0 1 ${200+rad*1.6},170" fill="none" stroke="${c}" stroke-width="7" opacity=".55"/>`});
+  cloud(40,40,1.1);cloud(290,30,1.3);cloud(170,62,.8,.8);ridge(140,10,'#a8d98c');ridge(160,8,'#86c76f');ridge(183,6,'#61ab58');
+  for(let i=0;i<14;i++){const x=10+r()*380,y=186+r()*12;out+=`<path d="M${x.toFixed(0)},${y.toFixed(0)} q-4,-6 -7,-4 M${x.toFixed(0)},${y.toFixed(0)} q4,-7 7,-5 M${x.toFixed(0)},${y.toFixed(0)} v6" stroke="#2f7a3f" stroke-width="1.6" fill="none"/>`}
+  fall(30,(x,y)=>`<line x1="${x.toFixed(0)}" y1="${y.toFixed(0)}" x2="${(x-2).toFixed(0)}" y2="${(y+7).toFixed(0)}" stroke="#7fb4dc" stroke-width="1.2" opacity=".7"/>`);break}
+ case 3:{sky(['#bfe1f7','#e8f4fb','#fff5f8']);sun(64,44,16,'#fff7d6','#fff1b8');cloud(250,36,1);ridge(150,8,'#bfe3a9');ridge(176,6,'#97cf86');
+  for(let i=0;i<5;i++){const x=30+i*86+r()*20,y=178+r()*6,rad=22+r()*10;out+=`<rect x="${x-2.5}" y="${y-rad*.4}" width="5" height="${rad*1.1}" fill="#6b4a3a"/>`;for(let k=0;k<6;k++)out+=`<circle cx="${(x+(r()*2-1)*rad*.8).toFixed(1)}" cy="${(y-rad*.9+(r()*2-1)*rad*.45).toFixed(1)}" r="${(rad*.55).toFixed(1)}" fill="${['#f6b8cc','#f19bb8','#fbd0de'][k%3]}"/>`}
+  fall(30,(x,y)=>`<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="2.6" ry="1.5" fill="#f7a8c2" transform="rotate(${(r()*180).toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)})"/>`);break}
+ case 4:{sky(['#86ccf2','#c9ebfb','#f0fbff']);sun(335,40,17,'#ffe27a','#fff0a8');cloud(60,40,.9);ridge(140,10,'#b4dc72');ridge(162,8,'#90c95c');ridge(184,5,'#74b24e');
+  for(let i=0;i<90;i++){const x=r()*W,y=150+r()*50,c=['#ffd43b','#ffffff','#f783ac','#b197fc','#ff922b','#ff6b6b'][i%6],s=1.4+((y-150)/50)*1.8;out+=`<g fill="${c}"><circle cx="${(x-s).toFixed(1)}" cy="${y.toFixed(1)}" r="${s.toFixed(1)}"/><circle cx="${(x+s).toFixed(1)}" cy="${y.toFixed(1)}" r="${s.toFixed(1)}"/><circle cx="${x.toFixed(1)}" cy="${(y-s).toFixed(1)}" r="${s.toFixed(1)}"/><circle cx="${x.toFixed(1)}" cy="${(y+s).toFixed(1)}" r="${s.toFixed(1)}"/></g><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(s*.7).toFixed(1)}" fill="#f59f00"/>`}
+  for(let i=0;i<3;i++){const x=80+i*110+r()*30,y=80+r()*40,c=['#ff8787','#fcc419','#74c0fc'][i];out+=`<g class="flut" style="--d:${(1.2+r()).toFixed(1)}s"><ellipse cx="${x-4}" cy="${y}" rx="5" ry="3.5" fill="${c}" transform="rotate(-25 ${x-4} ${y})"/><ellipse cx="${x+4}" cy="${y}" rx="5" ry="3.5" fill="${c}" transform="rotate(25 ${x+4} ${y})"/><rect x="${x-.7}" y="${y-4}" width="1.4" height="8" fill="#333"/></g>`}break}
+ case 5:{sky(['#ff9e6d','#ffc78f','#ffe6bf']);sun(200,124,30,'#ff7b54','#ffb38a');out+=`<rect y="122" width="${W}" height="48" fill="${grad('sea',['#2f86c0','#5fb0de'])}"/>`;
+  for(let i=0;i<7;i++)out+=`<rect x="${200-36+i*3+r()*6}" y="${128+i*6}" width="${72-i*9}" height="2.4" rx="1.2" fill="#ffc29a" opacity=".75"/>`;
+  for(let i=0;i<10;i++){const x=r()*W,y=130+r()*34;out+=`<path d="M${x.toFixed(0)},${y.toFixed(0)} q5,-3 10,0 q5,3 10,0" stroke="#e3f4ff" stroke-width="1.3" fill="none" opacity=".7"/>`}
+  ridge(170,4,'#f3d2a0',60);ridge(186,3,'#e8bf86',70);
+  out+=`<line x1="92" y1="150" x2="98" y2="192" stroke="#6b4a33" stroke-width="2.5"/><path d="M62,152 A30,18 0 0 1 122,148 Z" fill="#e5484d"/><path d="M74,151 A30,18 0 0 1 92,137 L98,149Z" fill="#fff"/><path d="M98,149 L104,138 A30,18 0 0 1 112,148Z" fill="#fff"/>`;
+  for(let i=0;i<3;i++){const x=250+i*40,y=60+r()*20;out+=`<path d="M${x},${y} q5,-4 9,0 q4,-4 9,0" stroke="#7a4b3a" stroke-width="1.5" fill="none"/>`}break}
+ case 6:{sky(['#0b1736','#1e2a5e','#3a3577']);stars(70,120);
+  [[90,60,'#ff5d73'],[210,40,'#ffd166'],[320,65,'#7bdff2'],[150,95,'#b388ff'],[270,105,'#ffffff']].forEach(([x,y,c],k)=>{out+=`<g class="pop" style="--d:${(2.4+k*.37).toFixed(2)}s;--dl:-${(k*.6).toFixed(1)}s;transform-origin:${x}px ${y}px">`;for(let i=0;i<14;i++){const a=i/14*Math.PI*2,R=22+(k%2)*8;out+=`<line x1="${(x+Math.cos(a)*6).toFixed(1)}" y1="${(y+Math.sin(a)*6).toFixed(1)}" x2="${(x+Math.cos(a)*R).toFixed(1)}" y2="${(y+Math.sin(a)*R).toFixed(1)}" stroke="${c}" stroke-width="2" stroke-linecap="round"/><circle cx="${(x+Math.cos(a)*(R+4)).toFixed(1)}" cy="${(y+Math.sin(a)*(R+4)).toFixed(1)}" r="1.4" fill="${c}"/>`}out+='</g>'});
+  ridge(165,6,'#1a2148');let bx=0;while(bx<W){const w=18+r()*26,h=20+r()*45;out+=`<rect x="${bx.toFixed(0)}" y="${(186-h).toFixed(0)}" width="${w.toFixed(0)}" height="${(h+20).toFixed(0)}" fill="#11162f"/>`;for(let wy=186-h+6;wy<180;wy+=9)for(let wx=bx+4;wx<bx+w-5;wx+=7)if(r()<.3)out+=`<rect x="${wx.toFixed(0)}" y="${wy.toFixed(0)}" width="3" height="4" fill="#ffd27a" opacity=".85"/>`;bx+=w+2}break}
+ case 7:{sky(['#5fbcf0','#a9ddfa','#e3f6ff']);sun(70,46,20,'#ffd43b','#ffe066');cloud(260,34,1.1);ridge(128,8,'#c6d77a');ridge(146,6,'#8db34f');
+  const rows=[[148,4,22],[160,6,16],[176,9,12],[196,13,9]];rows.forEach(([y,s,n])=>{for(let i=0;i<n;i++){const x=i*(W/n)+r()*(W/n)*.6;out+=`<line x1="${x.toFixed(1)}" y1="${y}" x2="${x.toFixed(1)}" y2="${y+s*3}" stroke="#4f7d2c" stroke-width="${(s*.35).toFixed(1)}"/>`;for(let p=0;p<10;p++){const a=p/10*360;out+=`<ellipse cx="${x.toFixed(1)}" cy="${(y-s*1.1).toFixed(1)}" rx="${(s*.45).toFixed(1)}" ry="${(s*1.1).toFixed(1)}" fill="#ffc31a" transform="rotate(${a} ${x.toFixed(1)} ${y})"/>`}out+=`<circle cx="${x.toFixed(1)}" cy="${y}" r="${(s*.75).toFixed(1)}" fill="#6b3f1d"/>`}});break}
+ case 8:{sky(['#f3c67c','#f9dfaa','#fff3dc']);sun(320,56,18,'#fff1c9','#ffe3a0');ridge(138,9,'#d9b25e');ridge(160,7,'#c3943f');ridge(184,5,'#a9782f');
+  for(let i=0;i<7;i++)tree(20+i*60+r()*20,170+r()*18,14+r()*8,['#e8892f','#f2b33d','#d65a31','#c9772a'][i%4],'#ffd27a');
+  fall(22,(x,y)=>`<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="3.4" ry="1.8" fill="${['#e8892f','#d65a31','#f2b33d'][Math.floor(r()*3)]}" transform="rotate(${(r()*180).toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)})"/>`);break}
+ case 9:{sky(['#1e1433','#4a2a55','#8a4a5c']);stars(40,90);sun(300,66,32,'#ffb256','#ff9a3c');ridge(162,8,'#2c1f35');
+  out+=`<g stroke="#160f1d" stroke-linecap="round" fill="none"><path d="M70,190 L72,120 M72,150 L52,128 M72,138 L94,112 M60,138 L48,118 M88,118 L104,106 M72,122 L66,96" stroke-width="5"/><path d="M52,128 L42,122 M94,112 L100,96 M66,96 L58,84" stroke-width="2.5"/></g>`;
+  ridge(186,4,'#1c1424',60);
+  for(let i=0;i<6;i++){const x=140+i*42+r()*16,y=186+r()*6,s=7+r()*5;out+=`<g><ellipse cx="${(x-s*.5).toFixed(1)}" cy="${y.toFixed(1)}" rx="${(s*.7).toFixed(1)}" ry="${(s*.85).toFixed(1)}" fill="#e8742a"/><ellipse cx="${(x+s*.5).toFixed(1)}" cy="${y.toFixed(1)}" rx="${(s*.7).toFixed(1)}" ry="${(s*.85).toFixed(1)}" fill="#e8742a"/><ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(s*.75).toFixed(1)}" ry="${(s*.9).toFixed(1)}" fill="#f28b35"/><rect x="${(x-1.2).toFixed(1)}" y="${(y-s-3).toFixed(1)}" width="2.4" height="4" fill="#3d5a2a"/></g>`}break}
+ case 10:{sky(['#d9825a','#eeaa79','#f8d3aa']);sun(80,92,20,'#ffe0b8','#ffc58f');
+  for(let i=0;i<9;i++){const x=200+i*12-(i%2?0:0),y=46+Math.abs(i-4)*6;out+=`<path class="fly" d="M${x-5},${y} q2.5,-3 5,0 q2.5,-3 5,0" stroke="#4a2f2a" stroke-width="1.6" fill="none"/>`}
+  ridge(140,10,'#c0784e');[[150,'#9a5a3a',30],[166,'#7d4630',26],[186,'#5e3426',22]].forEach(([y,c,n])=>{for(let i=0;i<n;i++){const x=i*(W/n)+r()*8,h=26+r()*24;out+=`<path d="M${x.toFixed(1)},${(y-h).toFixed(1)} L${(x+6).toFixed(1)},${y+8} L${(x-6).toFixed(1)},${y+8}Z" fill="${c}"/>`}ridge(y+6,3,c,60)});break}
+ case 11:{sky(['#0f1f45','#253d75','#4a5f97']);stars(55,100);sun(60,40,10,'#f4f1dc','#e9e4c4');ridge(158,6,'#dfe8f6');
+  house(150,174,38,30,'#c9563f','#7b2f2f',1);house(196,170,30,24,'#3f6aa8','#283f69',1);house(236,176,42,32,'#e0b04a','#7a5326',1);house(290,172,32,26,'#5b8c5a','#2f4f33',1);
+  pine(90,178,72,'#1f4d3b',1);out+=`<path d="M90,${178-72*.97} l3,6 6,1 -5,4 2,6 -6,-3 -6,3 2,-6 -5,-4 6,-1z" fill="#ffd54a"/>`;for(let i=0;i<14;i++){const tt=i/14,x=90+(r()*2-1)*(28-tt*24),y=178-6-tt*60;out+=`<circle class="tw" style="--d:${(1.4+r()*2).toFixed(1)}s;--dl:-${(r()*2).toFixed(1)}s" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.8" fill="${['#ff6b6b','#ffd43b','#74c0fc','#69db7c'][i%4]}"/>`}
+  pine(352,182,58,'#24493f',1);ridge(184,4,'#f4f8ff',60);
+  fall(55,(x,y)=>`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(1+r()*1.5).toFixed(1)}" fill="#fff"/>`);break}}
+ return`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${defs}</defs>${out}</svg>`}
+
+/* ---------- Plans: monthly wall calendar ---------- */
+let planM=new Date(new Date().getFullYear(),new Date().getMonth(),1),planSel=today(),monDir=0,unsubM=null,monKey='',pendFocus=null;const monCache={};
+function pickDay(d,focus=true){const x=pd(d);if(x.getMonth()!=planM.getMonth()||x.getFullYear()!=planM.getFullYear()){const nm=new Date(x.getFullYear(),x.getMonth(),1);monDir=nm<planM?-1:1;planM=nm}planSel=d;if(focus)pendFocus=`[data-act=pday][data-d="${d}"]`;R()}
+const ymOf=d=>d.getFullYear()+'-'+p2(d.getMonth()+1);
+function subMonth(){const k=ymOf(planM);if(k==monKey||!DB||!SP)return;monKey=k;unsubM&&unsubM();D.monthImg=monCache[k]||null;unsubM=DB.onDoc(`${SP}/months/${k}`,d=>{const v=d&&d.img?d:null;monCache[k]=v;if(ymOf(planM)!=k)return;const same=(v&&v.img)==(D.monthImg&&D.monthImg.img);D.monthImg=v;if(!same)R()})}
+const planRow=p=>{const whoP=w=>w=='both'?[ME,THEM()]:[w];return`<li class="row" data-x="pdel" data-id="${p.id}"><span class="sbg" aria-hidden="true"><span class="dn"></span><span class="dl">Delete</span></span><div class="fg"><span class="tm">${p.t?fmtT(p.t):'Any time'}</span><div class="tx"><b>${esc(p.txt)}</b><small>Added by ${p.by==ME?'you':esc(NM(p.by))}</small></div>${avs(whoP(p.who||'both'),'sm')}<button class="x" data-act="pdel" data-id="${p.id}" aria-label="Delete ${esc(p.txt)}">\u00d7</button></div></li>`};
+const sortP=a=>[...a].sort((x,y)=>(x.d+(x.t||'99')).localeCompare(y.d+(y.t||'99')));
+function vPlans(){subMonth();const t=today(),y=planM.getFullYear(),mo=planM.getMonth(),first=new Date(y,mo,1),start=addD(first,-first.getDay()),last=new Date(y,mo+1,0),weeks=Math.ceil((first.getDay()+last.getDate())/7);
+ const byDay={};D.plans.forEach(p=>(byDay[p.d]=byDay[p.d]||[]).push(p));
+ const dots=ps=>ps.flatMap(p=>p.who=='both'||!p.who?[COL[ME],COL[THEM()]]:[COL[p.who]||COL[ME]]).slice(0,4);
+ const cells=Array.from({length:weeks*7},(_,i)=>{const x=addD(start,i),k=dk(x),ps=sortP(byDay[k]||[]),out=x.getMonth()!=mo;
+  return`<button class="cday${out?' out':''}${k==t?' now':''}" data-act="pday" data-d="${k}" aria-pressed="${k==planSel}"${k==t?' aria-current="date"':''} tabindex="${k==planSel?0:-1}" aria-label="${k==t?'Today, ':''}${['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][wd(x)]}, ${MFULL[x.getMonth()]} ${x.getDate()}${ps.length?`, ${ps.length} plan${ps.length>1?'s':''}`:''}"><span class="cn">${x.getDate()}</span>${ps.length?`<span class="cdots">${dots(ps).map(c=>`<i style="background:${c}"></i>`).join('')}</span>${ps[0]?`<span class="ctx">${esc(ps[0].txt)}</span>`:''}`:''}</button>`}).join('');
+ const sp=sortP(byDay[planSel]||[]),up=sortP(D.plans.filter(p=>p.d>=t&&p.d!=planSel)).slice(0,6),img=D.monthImg,cur=ymOf(planM)==ymOf(new Date());
  return`<div class="ttl"><h1 id="hd">Plans</h1>${addOpen?'':'<button class="btn me" data-act="addplan">New plan</button>'}</div>
- ${addOpen?`<section class="card"><form id="planf" style="display:grid;gap:10px"><input class="fld" id="pWhat" name="txt" placeholder="What are you doing?" aria-label="What" required autocomplete="off"><div class="two"><input class="fld" id="pDate" type="date" name="d" value="${t}" aria-label="Date" required><input class="fld" id="pTime" type="time" name="t" aria-label="Time (optional)"></div>
+ ${addOpen?`<section class="card"><form id="planf" style="display:grid;gap:10px"><input class="fld" id="pWhat" name="txt" placeholder="What are you doing?" aria-label="What" required autocomplete="off"><div class="two"><input class="fld" id="pDate" type="date" name="d" value="${planSel||t}" aria-label="Date" required><input class="fld" id="pTime" type="time" name="t" aria-label="Time (optional)"></div>
   <div><span class="lb" style="margin-top:2px">Who\u2019s going</span><div class="chips" data-glide="who">${[['both','Both of us'],[ME,'Me'],[THEM(),esc(NM(THEM()))]].map(([v,l])=>`<button type="button" class="chip" data-act="who" data-v="${v}" aria-pressed="${who==v}">${l}</button>`).join('')}</div></div>
   <div style="display:flex;gap:8px;margin-top:4px"><button class="btn me" id="planBtn" style="flex:1">Save plan</button><button type="button" class="btn lt" data-act="addplan">Cancel</button></div></form></section>`:''}
- ${ps.length?Object.entries(g).map(([d,list])=>`<h3 class="gh${d==t?' today':''}">${rel(d)}</h3><section class="card" style="margin-top:0;padding-block:6px"><ul class="ls">${list.map(p=>`<li class="row" data-x="pdel" data-id="${p.id}"><span class="sbg" aria-hidden="true"><span class="dn"></span><span class="dl">Delete</span></span><div class="fg"><span class="tm">${p.t?fmtT(p.t):'Any time'}</span><div class="tx"><b>${esc(p.txt)}</b><small>Added by ${p.by==ME?'you':esc(NM(p.by))}</small></div>${avs(whoP(p.who||'both'),'sm')}<button class="x" data-act="pdel" data-id="${p.id}" aria-label="Delete ${esc(p.txt)}">\u00d7</button></div></li>`).join('')}</ul></section>`).join(''):`<section class="card"><p class="empty">Nothing planned yet. Add a date night, a trip, a visit, anything.</p></section>`}`}
+ <section class="wall" aria-label="${MFULL[mo]} ${y} calendar">
+  <div class="wpic${img?' photo':''}">${img?`<img src="${esc(img.img)}" alt="${esc(NM(img.by))}\u2019s photo for ${MFULL[mo]}">`:scene(mo)}
+   <div class="wcap"><h2>${MFULL[mo]}</h2><span>${y}</span></div>
+   <button class="wnav l" data-act="pm" data-n="-1" aria-label="Previous month">\u2039</button><button class="wnav r" data-act="pm" data-n="1" aria-label="Next month">\u203a</button>
+   <div class="wtools"><button class="wt" id="photoBtn" data-act="photo" aria-label="${img?'Change the photo for '+MFULL[mo]:'Use our own photo for '+MFULL[mo]}" title="${img?'Change photo':'Add our photo'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M9 6l1.5-2.5h3L15 6"/></svg></button></div></div>
+  <div class="cgrid"><div class="cwk">${['S','M','T','W','T','F','S'].map((d,i)=>`<span aria-hidden="true">${d}</span>`).join('')}</div><div class="cdays">${cells}</div></div>
+  ${cur&&!img?'':`<div style="display:flex;justify-content:center;gap:18px;padding:0 0 12px">${cur?'':'<button class="lk" data-act="pm" data-n="0">Back to this month</button>'}${img?'<button class="lk" data-act="photorm">Use the drawing again</button>':''}</div>`}
+ </section>
+ <section class="card"><div class="ch"><h2>${planSel?rel(planSel)+(rel(planSel)==fmtDay(planSel)?'':' \u00b7 '+fmtDay(planSel)):''}</h2><button class="lk" data-act="addplan" data-d="${planSel}">+ Add</button></div>
+  ${sp.length?`<ul class="ls">${sp.map(planRow).join('')}</ul>`:`<p class="empty">Nothing planned. Tap + Add, or use the + below and just say it.</p>`}</section>
+ ${up.length?`<h3 class="gh">Coming up</h3><section class="card" style="margin-top:0;padding-block:6px"><ul class="ls">${up.map(p=>planRow(p).replace('<span class="tm">',`<span class="tm"><b style="display:block;color:var(--ink);font-weight:600">${fmtDay(p.d).replace(/^\w+, /,'')}</b>`)).join('')}</ul></section>`:''}`}
+function monAnim(){if(!monDir||RM())return monDir=0;const d=monDir;monDir=0;document.querySelectorAll('.wpic,.cdays').forEach(el=>el.animate([{opacity:0,transform:`translateX(${d*40}px)`},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'}))}
+function goMonth(n){if(!n){planM=new Date(new Date().getFullYear(),new Date().getMonth(),1);planSel=today();monDir=0}else{planM=new Date(planM.getFullYear(),planM.getMonth()+n,1);monDir=n;const s=pd(planSel);if(s.getMonth()!=planM.getMonth()||s.getFullYear()!=planM.getFullYear())planSel=ymOf(planM)==ymOf(new Date())?today():dk(planM)}R()}
+async function addPhoto(file){if(!file)return;const k=ymOf(planM),name=MFULL[planM.getMonth()];try{
+ const pb=$('photoBtn');pb&&pb.classList.add('busy');await new Promise(r=>setTimeout(r,30));
+ const bmp=await createImageBitmap(file),Wd=1000,Ht=500,c=document.createElement('canvas');c.width=Wd;c.height=Ht;const x=c.getContext('2d'),sc=Math.max(Wd/bmp.width,Ht/bmp.height),w=bmp.width*sc,h=bmp.height*sc;x.drawImage(bmp,(Wd-w)/2,h>Ht?-(h-Ht)*.3:(Ht-h)/2,w,h);
+ let q=.8,url=c.toDataURL('image/jpeg',q);while(url.length>450000&&q>.4){q-=.1;url=c.toDataURL('image/jpeg',q)}
+ const old=D.monthImg;W('months/'+k,{img:url,by:ME,at:Date.now()});D.monthImg=monCache[k]={img:url,by:ME};R();const a=log(`added a photo for ${name}`,'photo','photo_'+k);
+ toast(`Photo added for ${name}`,{undo:()=>{W('months/'+k,old?{img:old.img,by:old.by,at:Date.now()}:{img:'',by:ME,at:Date.now()});unact(a)},done:'Undone'})}
+ catch(e){console.warn(e);const pb=$('photoBtn');pb&&pb.classList.remove('busy');toast('Couldn\u2019t use that picture. Try a different one.')}}
 
 /* ---------- Meals ---------- */
 function vMeals(){const t=today(),days=Array.from({length:7},(_,i)=>addD(mealW,i)),cur=dk(mealW)==dk(mon(new Date()));
@@ -327,7 +446,7 @@ function ringRun(){const c=$('ringfg');if(!c)return;const k=c.dataset.k,v=+c.dat
 function decode(el){if(!el||RM())return;const nodes=[],tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);while(tw.nextNode())nodes.push([tw.currentNode,tw.currentNode.nodeValue]);
  const total=nodes.reduce((a,n)=>a+n[1].length,0)||1,CH='abcdefghijklmnopqrstuvwxyz',t0=performance.now(),Dur=750;el.setAttribute('aria-label',el.textContent);
  const f=t=>{const p=Math.min(1,(t-t0)/Dur);let k=0;nodes.forEach(([n,s])=>{n.nodeValue=[...s].map(c=>{const r=k++/total;if(r<p*1.15-.15||!/[a-z]/i.test(c))return c;const z=CH[Math.random()*26|0];return c===c.toUpperCase()?z.toUpperCase():z}).join('')});if(p<1&&el.isConnected)requestAnimationFrame(f);else{nodes.forEach(([n,s])=>n.nodeValue=s);el.removeAttribute('aria-label')}};requestAnimationFrame(f)}
-function after(){glideAll();odoRun();ringRun();if(POP){const p=document.querySelector(POP);if(p)p.classList.add('pop');POP=null}}
+function after(){glideAll();odoRun();ringRun();monAnim();if(pendFocus){const f=document.querySelector(pendFocus);pendFocus=null;f&&f.focus({preventScroll:true})}if(POP){const p=document.querySelector(POP);if(p)p.classList.add('pop');POP=null}}
 
 /* ---------- toasts ---------- */
 const TS=[];
@@ -417,8 +536,12 @@ document.addEventListener('click',e=>{
  case'mood':{const cur=D.day[ME]&&D.day[ME].mood,v=cur==Dt.v?'':Dt.v;D.day[ME]={...D.day[ME],mood:v};W(`days/${ME}_${sel}`,{mood:v,d:sel});R();if(sel==today()){if(v)log(`is feeling ${v.toLowerCase()}`,'mood','mood_'+sel);else unlog('mood_'+sel)}return}
  case'heart':{b.classList.remove('pop','full');void b.offsetWidth;if(!RM())b.classList.add('pop');b.classList.add('full');log('sent you a heart','heart');toast(`Heart sent to ${NM(THEM())}`);setTimeout(()=>{if(b.isConnected)b.classList.remove('full','pop')},2600);return}
  case'fan':b.classList.toggle('open');return;
- case'addplan':addOpen=!addOpen;who='both';R();if(addOpen)setTimeout(()=>{const w=$('pWhat');w&&w.focus()},30);return;
+ case'addplan':addOpen=!addOpen;who='both';if(Dt.d){planSel=Dt.d;addOpen=true}R();if(addOpen)scrollTo({top:0,behavior:RM()?'auto':'smooth'});if(addOpen)setTimeout(()=>{const w=$('pWhat');w&&w.focus()},30);return;
  case'who':who=Dt.v;document.querySelectorAll('[data-act=who]').forEach(c=>c.setAttribute('aria-pressed',c.dataset.v==who));glideAll();return;
+ case'pm':goMonth(+Dt.n);return;
+ case'pday':pickDay(Dt.d);return;
+ case'photo':$('photoIn').click();return;
+ case'photorm':{const k=ymOf(planM),old=D.monthImg;W('months/'+k,{img:'',by:ME,at:Date.now()});D.monthImg=monCache[k]=null;R();toast('Back to the drawing',{undo:()=>old&&W('months/'+k,{img:old.img,by:old.by,at:Date.now()}),done:'Undone'});return}
  case'mw':mealW=+Dt.n?addD(mealW,+Dt.n):mon(new Date());R();return;
  case'invited':LS.set('op-invited-'+SID,'1');R();return;
  case'copylink':copyLink(b);return;
@@ -438,15 +561,17 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
  if(f.id=='itemf'){const txt=v('txt'),t=String(fd.get('t')||'');if(!txt)return;const items=myItems(),it={id:uid(6),t,txt};let i=items.length;if(t){const j=items.findIndex(x=>x.t&&x.t>t);if(j>-1)i=j}items.splice(i,0,it);saveItems(items);f.reset();R();setTimeout(()=>{const n=$('newItem');if(n){n.value='';n.focus()}},0);return}
  if(f.id=='notef'){const txt=v('txt');if(!txt)return;const id=uid(),n={by:ME,txt,at:Date.now()};D.notes=[...D.notes,{id,...n}];W('notes/'+id,n);log('left you a note','note');$('noteIn').value='';R();return}
  if(f.id=='grocf'){const txt=v('txt');if(!txt)return;const id=uid(),g={txt,done:false,by:ME,at:Date.now()};D.groc=[...D.groc,{id,...g}];W('groc/'+id,g);log(`added ${txt} to groceries`,'groc');$('grocIn').value='';R();setTimeout(()=>{const n=$('grocIn');n&&n.focus()},0);return}
- if(f.id=='planf'){const txt=v('txt'),d=String(fd.get('d')||today()),t=String(fd.get('t')||'');if(!txt)return;const w=who;await progress($('planBtn'));const id=uid(),p={txt,d,t,who:w,by:ME,at:Date.now()};D.plans=[...D.plans,{id,...p}];W('plans/'+id,p);log(`added a plan: ${txt} (${rel(d)}${t?' at '+fmtT(t):''})`,'plan');addOpen=false;setTimeout(R,RM()?0:450);return}
+ if(f.id=='planf'){const txt=v('txt'),d=String(fd.get('d')||today()),t=String(fd.get('t')||'');if(!txt)return;const w=who;await progress($('planBtn'));const id=uid(),p={txt,d,t,who:w,by:ME,at:Date.now()};D.plans=[...D.plans,{id,...p}];W('plans/'+id,p);log(`added a plan: ${txt} (${rel(d)}${t?' at '+fmtT(t):''})`,'plan');addOpen=false;planSel=d;{const x=pd(d);planM=new Date(x.getFullYear(),x.getMonth(),1)}setTimeout(R,RM()?0:450);return}
 });
 document.addEventListener('input',e=>{if(e.target.id=='askIn')askPrev()});
+$('photoIn').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';addPhoto(f)});
 document.addEventListener('change',e=>{const t=e.target,Dt=t.dataset;
  if(Dt.meal){const k=Dt.meal,val=t.value.trim(),old=(D.meals[k]||{}).dinner||'';if(val==old)return;D.meals[k]={dinner:val,by:ME};W('meals/'+k,{dinner:val,by:ME,at:Date.now()});if(val)log(`planned dinner for ${rel(k)}: ${val}`,'meal','meal_'+k);else unlog('meal_'+k);R();return}
  if(Dt.ef){const items=myItems(),it=items.find(x=>x.id==Dt.id);if(!it)return;it[Dt.ef]=t.value;saveItems(items);return}
  if(Dt.name){const val=t.value.trim();if(!val)return;DB.set(SP,{people:{[Dt.name]:{name:val}}});return}
 });
 document.addEventListener('keydown',e=>{const t=e.target;
+ if(t.dataset&&t.dataset.act=='pday'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key)){e.preventDefault();const x=pd(t.dataset.d),n={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7,Home:-x.getDay(),End:6-x.getDay()}[e.key];pickDay(dk(addD(x,n)));return}
  if(e.key=='Escape'){if($('menu')){closeMenu(true);return}if(!$('sheet').hidden){closeAsk();return}if(!$('ov').hidden){closeSet();return}}
  if(t.id=='askIn'&&e.key=='Enter'&&!e.shiftKey){e.preventDefault();const g=$('askGo');if(g&&!g.disabled)askCommit(g);return}
  if(t.dataset&&t.dataset.meal&&e.key=='Enter'){e.preventDefault();t.blur();return}
@@ -467,10 +592,11 @@ function holdEnd(){if(!hold)return;const{a,f}=hold;hold=null;a.onfinish=null;a.p
 function doHold(k){if(k=='gclear'){const gone=D.groc.filter(g=>g.done);D.groc=D.groc.filter(g=>!g.done);gone.forEach(g=>DB.del(SP+'/groc/'+g.id));R();toast(`Cleared ${gone.length} item${gone.length==1?'':'s'}`,{undo:()=>gone.forEach(({id,...g})=>W('groc/'+id,g))})}}
 
 /* ---------- pointer: hold, drag lift, swipe ---------- */
-let drag=null,swp=null;
+let drag=null,swp=null,wsw=null;
 document.addEventListener('pointerdown',e=>{
  const h=e.target.closest('[data-hold]');if(h&&e.button==0){holdStart(h);return}
  const g=e.target.closest('.grip');if(g&&e.button==0){e.preventDefault();const row=g.closest('.erow'),rows=[...row.parentElement.children],i0=rows.indexOf(row),Rc=rows.map(r=>r.getBoundingClientRect());try{g.setPointerCapture(e.pointerId)}catch(er){}row.classList.add('lift');drag={g,row,rows,i0,Rc,h:Rc[i0].height,y0:e.clientY,to:i0};return}
+ const wl=e.target.closest('.wall');if(wl&&(e.pointerType=='touch'||e.pointerType=='pen')&&!e.target.closest('.wt')){wsw={x0:e.clientX,y0:e.clientY,id:e.pointerId};return}
  const row=e.target.closest('.row[data-x]');if(row&&(e.pointerType=='touch'||e.pointerType=='pen')&&!e.target.closest('input,.avs'))swp={row,fg:row.querySelector('.fg'),x0:e.clientX,y0:e.clientY,id:e.pointerId,on:false,dx:0};
 });
 document.addEventListener('pointermove',e=>{
@@ -481,6 +607,7 @@ document.addEventListener('pointermove',e=>{
   let x=dx;if(x>0&&!swp.row.dataset.tg)x*=.15;if(x<0&&!swp.row.dataset.x)x*=.15;swp.dx=x;swp.fg.style.transform=`translateX(${x}px)`;swp.row.classList.toggle('sr-l',x<0);swp.row.classList.toggle('sr-r',x>0);swp.row.classList.toggle('arm',Math.abs(x)>90)}
 });
 function pEnd(e){holdEnd();
+ if(wsw&&(!e.pointerId||e.pointerId==wsw.id)){const dx=e.clientX-wsw.x0,dy=e.clientY-wsw.y0;wsw=null;if(e.type!='pointercancel'&&Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.3){swallow=true;setTimeout(()=>swallow=false,60);goMonth(dx<0?1:-1)}return}
  if(drag){const{row,rows,i0,to,g}=drag;drag=null;rows.forEach(r=>r.style.transform='');row.classList.remove('lift');if(to!=i0){const items=myItems(),i=items.findIndex(x=>x.id==g.dataset.id);if(i>-1){const[it]=items.splice(i,1);items.splice(to,0,it);saveItems(items)}render();const ng=document.querySelector(`.grip[data-id="${g.dataset.id}"]`);ng&&ng.focus({preventScroll:true})}return}
  if(swp&&(!e.pointerId||e.pointerId==swp.id)){const s=swp;swp=null;if(!s.on)return;swallow=true;setTimeout(()=>swallow=false,60);const Dt=s.row.dataset,reset=()=>s.row.classList.remove('swiping','sr-l','sr-r','arm');
   if(s.dx<-90&&Dt.x&&e.type!='pointercancel'){s.fg.animate([{transform:`translateX(${s.dx}px)`},{transform:'translateX(-110%)'}],{duration:180,easing:'ease-in',fill:'forwards'}).onfinish=()=>{(Dt.x=='pdel'?delPlan:Dt.x=='xdel'?delExtra:delGroc)(Dt.id,s.row,true)};return}
@@ -664,7 +791,7 @@ function subDays(){unsubDay.forEach(f=>f&&f());D.day={a:{},b:{}};unsubDay=['a','
 function start(){SP='spaces/'+SID;ME=LS.get('op-me-'+SID);heartSeen=+LS.get('op-heart-'+SID)||Date.now();LS.set('op-heart-'+SID,heartSeen);first=true;
  DB.onDoc(SP,(d,cache)=>{D.space=d;D.spaceCache=cache;R()});
  ['a','b'].forEach(p=>DB.onDoc(`${SP}/me/${p}`,d=>{D.me[p]=d;R()}));
- subDays();subToday();
+ subDays();subToday();monKey='';
  DB.onCol(SP+'/plans',r=>{D.plans=r;R()});
  DB.onCol(SP+'/groc',r=>{D.groc=r;R()});
  DB.onCol(SP+'/meals',r=>{D.meals=Object.fromEntries(r.map(x=>[x.id,x]));R()});
