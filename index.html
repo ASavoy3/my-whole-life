@@ -86,10 +86,12 @@ main.ho>*{animation:hand .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc
 <style>
 .nav{position:fixed;z-index:20;left:50%;bottom:calc(env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);display:flex;gap:2px;background:var(--ink);padding:6px;border-radius:99px;box-shadow:0 12px 32px rgb(20 10 40/.28)}
 .nav[hidden]{display:none}
-.nav a{position:relative;z-index:1;display:flex;align-items:center;gap:7px;padding:0 18px;min-height:48px;border-radius:99px;color:var(--bg);text-decoration:none;font-weight:600;font-size:15px;opacity:.7;transition:opacity .2s}
+.nav a{position:relative;z-index:1;display:flex;align-items:center;gap:7px;padding:0 14px;min-height:48px;border-radius:99px;color:var(--bg);text-decoration:none;font-weight:600;font-size:15px;opacity:.7;transition:opacity .2s}
 .nav a[aria-current=page]{opacity:1}.nav a svg{width:20px;height:20px}
 .nav>.glider{background:color-mix(in srgb,var(--bg) 20%,transparent)}
-@media(max-width:380px){.nav a{padding:0 13px;font-size:14px}}
+@media(max-width:380px){.nav a{padding:0 11px;font-size:14px}}
+@media(max-width:340px){.nav a{padding:0 9px}.navadd{width:44px;height:44px}}
+.nav a:not([aria-current]) .nl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .seg{position:relative;display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:99px;padding:4px;margin-top:18px}
 .seg button{position:relative;z-index:1;border:0;background:none;border-radius:99px;min-height:42px;font-weight:600;color:var(--mute);transition:color .2s}
 .seg button[aria-pressed=true]{color:var(--ink)}.seg>.glider{background:var(--card);box-shadow:0 2px 8px rgb(30 20 60/.12)}
@@ -98,7 +100,7 @@ main.ho>*{animation:hand .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc
 .ring{width:72px;height:72px;flex:none;transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:8}.ring .bgc{stroke:var(--soft)}.ring .fgc{stroke:var(--c,var(--me));stroke-linecap:round}
 .pct{font-family:var(--serif);font-size:44px;line-height:1;display:flex}.pct small{font-size:.5em;margin-top:.1em}
 .drops{display:flex;gap:0;flex-wrap:wrap;margin:4px 0 2px}
-.drop{border:0;background:none;width:38px;height:46px;padding:7px}.drop svg{width:100%;height:100%;fill:var(--soft);stroke:var(--c,var(--me));stroke-width:1.4;opacity:.9;transition:fill .25s}.drop.on svg{fill:var(--c,var(--me))}.drop.pop{animation:squash .45s var(--spring)}
+.drop{border:0;background:none;width:min(38px,calc((100vw - 74px)/8));height:46px;padding:7px 4px}.drop svg{width:100%;height:100%;fill:var(--soft);stroke:var(--c,var(--me));stroke-width:1.4;opacity:.9;transition:fill .25s}.drop.on svg{fill:var(--c,var(--me))}.drop.pop{animation:squash .45s var(--spring)}
 .drops.ro .drop{cursor:default;display:inline-block}
 .lb{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
 .erow{display:flex;gap:6px;align-items:center;padding:6px 0;border-top:1px solid var(--line);background:var(--card);transition:transform .22s cubic-bezier(.2,.8,.2,1)}.erow:first-child{border-top:0}
@@ -171,6 +173,19 @@ main.ho>*{animation:hand .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc
 .pop{animation:pop var(--d) ease-out infinite;animation-delay:var(--dl);transform-box:view-box}@keyframes pop{0%{transform:scale(.2);opacity:0}15%{opacity:1}70%{opacity:1}100%{transform:scale(1.15);opacity:0}}
 .flut{animation:flut var(--d) ease-in-out infinite alternate}@keyframes flut{to{transform:translate(8px,-6px)}}
 .fly{animation:flut 3s ease-in-out infinite alternate}
+.rseg{margin:6px 0 4px}.rseg button{display:flex;align-items:center;justify-content:center;gap:7px}.rseg svg{width:17px;height:17px}
+.cs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:10px -16px 0;padding:2px 16px;scroll-padding-inline:16px}.cs::-webkit-scrollbar{display:none}.cs .chip{flex:none;display:flex;align-items:center;gap:7px}
+.cnt{font-size:12px;font-weight:700;opacity:.65}.cnt.all{opacity:1;color:light-dark(#2f7a52,#6fd69c)}.chip[aria-pressed=true] .cnt.all{color:inherit}
+.cbar,.bbar{display:block;height:8px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:6px}.cbar i,.bbar i{display:block;height:100%;border-radius:inherit;background:var(--me);transition:width .5s var(--spring)}.bbar{height:6px;margin-top:6px}.bbar i{background:#2f7a52}
+.payday{display:grid;gap:2px;padding:4px 0 6px}.payday b{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.1;color:var(--c)}.payday span:last-child{color:var(--mute);font-size:14px}
+.mbar{display:flex;gap:3px;height:16px;border-radius:99px;overflow:hidden;margin:6px 0 8px}.mbar i{display:block;min-width:4px}
+.mleg{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute);margin-bottom:6px}.mleg b{color:var(--ink);font-weight:600}.mleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.msum{margin:6px 0 0;display:grid}.msum div{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line)}.msum div:first-child{border-top:0}.msum dt{color:var(--mute)}.msum dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}.msum .tot dt{color:var(--ink);font-weight:700}.msum .tot dd{font-size:18px;color:light-dark(#2f7a52,#6fd69c)}.neg{color:light-dark(#c03a4e,#ff8a9c)!important}
+.txb{border:0;background:none;padding:0;text-align:left;color:inherit;font:inherit;display:grid;flex:1;min-height:44px;align-content:center}.txb b{font-weight:600}.txb small{color:var(--mute)}
+.due{font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}.due.soon{color:light-dark(#c03a4e,#ff8a9c)}
+.brow .fg{align-items:center}.brow .tx{flex:1}.brow form{padding:0 0 10px}
+.cpay{position:absolute;top:3px;right:3px;display:flex;gap:1px}.cpay i{width:14px;height:14px;border-radius:50%;color:#fff;font-size:9px;font-weight:800;font-style:normal;display:grid;place-items:center;line-height:1}
+.paynote{display:flex;align-items:center;gap:10px;font-weight:600;padding:8px 0}.paynote i{width:22px;height:22px;border-radius:50%;color:#fff;font-size:12px;font-weight:800;font-style:normal;display:grid;place-items:center}
 .navadd{position:relative;z-index:1;flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--me);color:#fff;display:grid;place-items:center;margin-left:4px;padding:0}.navadd svg{width:22px;height:22px}
 .ask{display:flex;align-items:center;gap:6px;background:var(--card);box-shadow:var(--sh);border-radius:99px;padding:6px;margin-top:16px}
 .askb{flex:1;border:0;background:none;text-align:left;color:var(--mute);font-size:16px;min-height:48px;padding:0 12px;border-radius:99px}
@@ -188,9 +203,11 @@ main.ho>*{animation:hand .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc
 .dest{flex:none;border:0;border-radius:99px;padding:0 12px;min-height:34px;font-size:13px;font-weight:700;color:#fff;background:var(--k)}.dest:disabled{opacity:1;cursor:default}
 </style>
 <nav class="nav" id="nav" data-glide="nav" aria-label="Sections" hidden>
-<a href="#today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/></svg>Today</a>
-<a href="#plans"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/></svg>Plans</a>
-<a href="#meals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 12h16a8 8 0 0 1-16 0z"/><path d="M9 8c0-1.5 1-1.5 1-3M13.5 8c0-1.5 1-1.5 1-3"/></svg>Meals</a>
+<a href="#today" aria-label="Today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/></svg><span class="nl">Today</span></a>
+<a href="#plans" aria-label="Plans"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/></svg><span class="nl">Plans</span></a>
+<a href="#meals" aria-label="Meals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 12h16a8 8 0 0 1-16 0z"/><path d="M9 8c0-1.5 1-1.5 1-3M13.5 8c0-1.5 1-1.5 1-3"/></svg><span class="nl">Meals</span></a>
+<a href="#clean" aria-label="Cleaning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l1.6 4.4 4.4 1.6-4.4 1.6L12 15.5l-1.6-4.4L6 9.5l4.4-1.6z"/><path d="M18.5 14.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8zM5.5 15.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"/></svg><span class="nl">Clean</span></a>
+<a href="#money" aria-label="Money"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="6.5" width="17" height="12" rx="3"/><path d="M3.5 10.5h17"/><circle cx="16" cy="14.5" r="1.2"/></svg><span class="nl">Money</span></a>
 <button class="navadd" data-act="ask" aria-label="Add anything by typing or talking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 </nav>
 <input type="file" id="photoIn" accept="image/*" hidden>
@@ -250,7 +267,7 @@ let errShown=0;function syncErr(){if(Date.now()-errShown>20000){errShown=Date.no
 
 /* ---------- state ---------- */
 let DB=null,SID=null,SP='',ME=null,tab='today',sel=today(),view='me',E={},addOpen=false,who='both',mealW=mon(new Date()),POP=null,first=true;
-const D={space:undefined,spaceCache:true,me:{a:null,b:null},day:{a:{},b:{}},plans:[],groc:[],meals:{},notes:[],acts:[]};
+const D={space:undefined,spaceCache:true,me:{a:null,b:null},day:{a:{},b:{}},plans:[],groc:[],meals:{},notes:[],acts:[],clean:null,cdone:{},money:{a:null,b:null},spend:{}};
 const THEM=()=>ME=='a'?'b':'a';
 const NM=p=>(D.space&&D.space.people&&D.space.people[p]&&D.space.people[p].name)||(p=='a'?'Person 1':'Person 2');
 const IN=p=>(NM(p).trim()[0]||'?').toUpperCase();
@@ -259,7 +276,7 @@ function avs(ps,cls=''){return`<button class="avs ${cls}" data-act="fan" aria-la
 const W=(path,data)=>DB.set(SP+'/'+path,data);
 function log(txt,kind='',key){const id=key?ME+'_'+key:uid();W('acts/'+id,{by:ME,txt,kind,at:Date.now()});return id}
 const unlog=key=>DB.del(SP+'/acts/'+ME+'_'+key);
-const seedList=()=>[['07:00','Wake up & drink water'],['','Make the bed'],['','Move for 20 minutes'],['12:30','Lunch break'],['','10-minute tidy'],['21:30','Phone away, read'],['22:30','Lights out']].map(([t,txt])=>({id:uid(6),t,txt}));
+const seedList=()=>[['','Move for 20 minutes'],['12:30','Lunch break'],['','10-minute tidy'],['','Read for 15 minutes']].map(([t,txt])=>({id:uid(6),t,txt}));
 
 /* ---------- rendering ---------- */
 let rq=0;const R=()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;render()})};
@@ -271,8 +288,8 @@ function render(){const m=$('main'),a=document.activeElement;let keep=null;
  if(D.space===null){m.innerHTML=vMissing();$('nav').hidden=true;bar();return}
  if(!ME||!D.space.people||!D.space.people[ME]){m.innerHTML=vWho();$('nav').hidden=true;bar();if(first){first=false;handoff()}return}
  document.documentElement.style.setProperty('--me',COL[ME]);document.documentElement.style.setProperty('--them',COL[THEM()]);
- const h=location.hash.slice(1);tab=['today','plans','meals'].includes(h)?h:'today';
- m.innerHTML=({today:vToday,plans:vPlans,meals:vMeals})[tab]();$('nav').hidden=false;bar();
+ const h=location.hash.slice(1);tab=['today','plans','meals','clean','money'].includes(h)?h:'today';
+ m.innerHTML=({today:vToday,plans:vPlans,meals:vMeals,clean:vClean,money:vMoney})[tab]();$('nav').hidden=false;bar();
  document.querySelectorAll('#nav a').forEach(x=>{if(x.getAttribute('href')=='#'+tab)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
  for(const id in drafts){const n=$(id);if(n&&n.form)n.value=drafts[id]}
  if(keep){const n=$(keep.id);if(n){n.value=keep.v;n.focus({preventScroll:true});try{n.setSelectionRange(keep.s,keep.e)}catch(e){}}}
@@ -309,6 +326,7 @@ function vToday(){const p=view=='me'?ME:THEM(),mine=p==ME,S=dayStats(p),hr=new D
   <div class="prog"><svg class="ring" viewBox="0 0 72 72" aria-hidden="true"><circle class="bgc" cx="36" cy="36" r="30"/><circle class="fgc" id="ringfg" cx="36" cy="36" r="30" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-S.pct/100)).toFixed(1)}" data-pct="${S.pct}" data-k="${p}"/></svg><div><div class="pct">${odo(String(S.pct),'pct'+p)}<small>%</small></div><span class="meta">${S.done} of ${S.items.length} done${mine?'':' by '+esc(NM(p))}</span></div></div>
   ${list}
   ${mine?`<div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="lk" data-act="ed">${E.list?'Done editing':'Edit list'}</button></div>`:''}</section>
+ ${vRoutine(p)}
  <section class="card" style="--c:${COL[p]}"><div class="ch"><h2>Check-in</h2><span class="meta">${S.w} of ${S.goal} glasses of water</span></div>
   <div class="drops${mine?'':' ro'}">${Array.from({length:S.goal},(_,i)=>mine?`<button class="drop${i<S.w?' on':''}" data-act="water" data-n="${i+1}" aria-label="${i+1} glass${i?'es':''} of water" aria-pressed="${i<S.w}">${DROP}</button>`:`<span class="drop${i<S.w?' on':''}" aria-hidden="true">${DROP}</span>`).join('')}</div>
   <span class="lb">Mood</span>${mine?`<div class="chips" data-glide="mood">${['Low','Okay','Good','Great'].map(x=>`<button class="chip" data-act="mood" data-v="${x}" aria-pressed="${S.mood==x}">${x}</button>`).join('')}</div>`:`<p class="empty" style="margin:0">${S.mood?esc(NM(p))+' is feeling <b>'+esc(S.mood.toLowerCase())+'</b>':'No mood shared yet'}</p>`}</section>
@@ -392,9 +410,10 @@ const planRow=p=>{const whoP=w=>w=='both'?[ME,THEM()]:[w];return`<li class="row"
 const sortP=a=>[...a].sort((x,y)=>(x.d+(x.t||'99')).localeCompare(y.d+(y.t||'99')));
 function vPlans(){subMonth();const t=today(),y=planM.getFullYear(),mo=planM.getMonth(),first=new Date(y,mo,1),start=addD(first,-first.getDay()),last=new Date(y,mo+1,0),weeks=Math.ceil((first.getDay()+last.getDate())/7);
  const byDay={};D.plans.forEach(p=>(byDay[p.d]=byDay[p.d]||[]).push(p));
+ const PAY={};['a','b'].forEach(q=>payDays(q,start,addD(start,weeks*7-1)).forEach(k=>(PAY[k]=PAY[k]||[]).push(q)));
  const dots=ps=>ps.flatMap(p=>p.who=='both'||!p.who?[COL[ME],COL[THEM()]]:[COL[p.who]||COL[ME]]).slice(0,4);
  const cells=Array.from({length:weeks*7},(_,i)=>{const x=addD(start,i),k=dk(x),ps=sortP(byDay[k]||[]),out=x.getMonth()!=mo;
-  return`<button class="cday${out?' out':''}${k==t?' now':''}" data-act="pday" data-d="${k}" aria-pressed="${k==planSel}"${k==t?' aria-current="date"':''} tabindex="${k==planSel?0:-1}" aria-label="${k==t?'Today, ':''}${['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][wd(x)]}, ${MFULL[x.getMonth()]} ${x.getDate()}${ps.length?`, ${ps.length} plan${ps.length>1?'s':''}`:''}"><span class="cn">${x.getDate()}</span>${ps.length?`<span class="cdots">${dots(ps).map(c=>`<i style="background:${c}"></i>`).join('')}</span>${ps[0]?`<span class="ctx">${esc(ps[0].txt)}</span>`:''}`:''}</button>`}).join('');
+  return`<button class="cday${out?' out':''}${k==t?' now':''}" data-act="pday" data-d="${k}" aria-pressed="${k==planSel}"${k==t?' aria-current="date"':''} tabindex="${k==planSel?0:-1}" aria-label="${k==t?'Today, ':''}${['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][wd(x)]}, ${MFULL[x.getMonth()]} ${x.getDate()}${ps.length?`, ${ps.length} plan${ps.length>1?'s':''}`:''}${PAY[k]?', payday for '+PAY[k].map(q=>NM(q)).join(' and '):''}"><span class="cn">${x.getDate()}</span>${PAY[k]?`<span class="cpay" aria-hidden="true">${PAY[k].map(q=>`<i style="background:${COL[q]}">$</i>`).join('')}</span>`:''}${ps.length?`<span class="cdots">${dots(ps).map(c=>`<i style="background:${c}"></i>`).join('')}</span>${ps[0]?`<span class="ctx">${esc(ps[0].txt)}</span>`:''}`:''}</button>`}).join('');
  const sp=sortP(byDay[planSel]||[]),up=sortP(D.plans.filter(p=>p.d>=t&&p.d!=planSel)).slice(0,6),img=D.monthImg,cur=ymOf(planM)==ymOf(new Date());
  return`<div class="ttl"><h1 id="hd">Plans</h1>${addOpen?'':'<button class="btn me" data-act="addplan">New plan</button>'}</div>
  ${addOpen?`<section class="card"><form id="planf" style="display:grid;gap:10px"><input class="fld" id="pWhat" name="txt" placeholder="What are you doing?" aria-label="What" required autocomplete="off"><div class="two"><input class="fld" id="pDate" type="date" name="d" value="${planSel||t}" aria-label="Date" required><input class="fld" id="pTime" type="time" name="t" aria-label="Time (optional)"></div>
@@ -409,6 +428,7 @@ function vPlans(){subMonth();const t=today(),y=planM.getFullYear(),mo=planM.getM
   ${cur&&!img?'':`<div style="display:flex;justify-content:center;gap:18px;padding:0 0 12px">${cur?'':'<button class="lk" data-act="pm" data-n="0">Back to this month</button>'}${img?'<button class="lk" data-act="photorm">Use the drawing again</button>':''}</div>`}
  </section>
  <section class="card"><div class="ch"><h2>${planSel?rel(planSel)+(rel(planSel)==fmtDay(planSel)?'':' \u00b7 '+fmtDay(planSel)):''}</h2><button class="lk" data-act="addplan" data-d="${planSel}">+ Add</button></div>
+  ${['a','b'].filter(q=>payDays(q,pd(planSel),pd(planSel)).length).map(q=>{const P=mDoc(q).pay;return`<div class="paynote"><i style="background:${COL[q]}" aria-hidden="true">$</i>Payday for ${q==ME?'you':esc(NM(q))}${P&&P.amt?' \u00b7 '+money$(P.amt):''}</div>`}).join('')}
   ${sp.length?`<ul class="ls">${sp.map(planRow).join('')}</ul>`:`<p class="empty">Nothing planned. Tap + Add, or use the + below and just say it.</p>`}</section>
  ${up.length?`<h3 class="gh">Coming up</h3><section class="card" style="margin-top:0;padding-block:6px"><ul class="ls">${up.map(p=>planRow(p).replace('<span class="tm">',`<span class="tm"><b style="display:block;color:var(--ink);font-weight:600">${fmtDay(p.d).replace(/^\w+, /,'')}</b>`)).join('')}</ul></section>`:''}`}
 function monAnim(){if(!monDir||RM())return monDir=0;const d=monDir;monDir=0;document.querySelectorAll('.wpic,.cdays').forEach(el=>el.animate([{opacity:0,transform:`translateX(${d*40}px)`},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'}))}
@@ -433,6 +453,97 @@ function vMeals(){const t=today(),days=Array.from({length:7},(_,i)=>addD(mealW,i
  <form class="add" id="grocf"><input class="fld" id="grocIn" name="txt" placeholder="Add to the list" aria-label="Add to the grocery list" autocomplete="off" enterkeyhint="send"><button class="btn">Add</button></form>
  ${got.length?`<p style="margin:12px 0 0"><button class="btn lt" data-hold="gclear"><span class="hl">Hold to clear ${got.length} ticked</span></button></p>`:''}</section>`}
 
+/* ---------- Cleaning: a shared checklist that clears itself each day / week / month ---------- */
+const CSECT=[['daily','Daily'],['weekly','Weekly'],['biweekly','Bi-weekly'],['monthly','Monthly'],['half','Twice a year']];
+const CSEED={daily:['Make bed','Load dishwasher','Pick up laundry','Wipe down counters','Clean sink','Pick up clutter','Run Roomba','Take out trash','Linen spray & scents','Water fill, 70 oz'],
+ weekly:['Change bed sheets','Vacuum carpets & rugs','Mop floors','Dust furniture','Clean out fridge','Dishwash water bottles','Wipe down appliances','Clean toilets','Clean showers & bathtubs','Clean mirrors'],
+ biweekly:['Wash duvet cover','Litter box','Wash pet bowls & water','Laundry'],
+ monthly:['Clean fridge','Wipe kitchen cabinets','Clean windows & doors','Declutter cabinets','Wash blankets','Wash out trash cans','Wash pillows & blankets','Clean bathroom cabinets','Wash bath rugs','Clean car'],
+ half:['Wash duvet','Clean out clothes & underclothes']};
+const seedClean=()=>Object.fromEntries(Object.entries(CSEED).map(([k,a])=>[k,a.map((txt,i)=>({id:k[0]+k[1]+i,txt}))]));
+const BIW0=new Date(2026,0,5);
+/* which period each section is in right now, and when it clears next */
+function cPer(s,d=new Date()){const t=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+ if(s=='daily')return{k:'d'+dk(t),next:addD(t,1)};
+ if(s=='weekly'){const m=mon(t);return{k:'w'+dk(m),next:addD(m,7)}}
+ if(s=='biweekly'){const n=Math.floor(Math.round((mon(t)-BIW0)/864e5)/14),a=addD(BIW0,n*14);return{k:'b'+dk(a),next:addD(a,14)}}
+ if(s=='monthly')return{k:'m'+t.getFullYear()+'-'+p2(t.getMonth()+1),next:new Date(t.getFullYear(),t.getMonth()+1,1)};
+ const h=t.getMonth()<6;return{k:'h'+t.getFullYear()+(h?'a':'b'),next:h?new Date(t.getFullYear(),6,1):new Date(t.getFullYear()+1,0,1)}}
+let csec=LS.get('op-csec')||'weekly';if(!CSECT.some(x=>x[0]==csec))csec='weekly';
+const cList=()=>(D.clean&&D.clean.sections)||{};
+const cDone=s=>{const v=D.cdone[s]||{};return Object.fromEntries(Object.entries(v).filter(([,x])=>x&&x.by))};
+function vClean(){subClean();const L=cList(),items=L[csec]||[],dn=cDone(csec),done=items.filter(i=>dn[i.id]).length,P=cPer(csec),label=CSECT.find(x=>x[0]==csec)[1];
+ const nx=P.next,nxt=csec=='daily'?'tomorrow':fmtDay(dk(nx)).replace(/^\w+, /,csec=='weekly'||csec=='biweekly'?DN[wd(nx)]+', ':'');
+ const rows=E.clean?`<div class="eb">${items.map(it=>`<div class="erow"><input class="fld" id="c-${it.id}" data-cf="1" data-id="${it.id}" value="${esc(it.txt)}" aria-label="Chore"><button class="x" data-act="cdel" data-id="${it.id}" aria-label="Delete ${esc(it.txt)}">\u00d7</button></div>`).join('')}</div>
+  <form class="add" id="cleanf"><input class="fld" id="cleanIn" name="txt" placeholder="Add a ${label.toLowerCase()} chore" aria-label="Add a chore" autocomplete="off"><button class="btn">Add</button></form>`
+  :items.length?`<ul class="ls">${items.map(it=>{const x=dn[it.id],on=!!x;return`<li class="row${on?' done':''}" data-tg="cl" data-id="${it.id}"><span class="sbg" aria-hidden="true"><span class="dn">${on?'Undo':'Done'}</span><span class="dl"></span></span><div class="fg"><button class="ck${on?' on':''}" style="--c:${on?COL[x.by]||COL[ME]:COL[ME]}" data-act="ctg" data-id="${it.id}" aria-pressed="${on}" aria-label="${esc(it.txt)}">${CHK}</button><div class="tx"><b>${esc(it.txt)}</b>${on?`<small>${x.by==ME?'You':esc(NM(x.by))} \u00b7 ${csec=='daily'?ago(x.at):fmtDay(dk(new Date(x.at)))}</small>`:''}</div>${on?av(x.by):''}</div></li>`}).join('')}</ul>`
+  :`<p class="empty">Nothing on this list yet.</p>`;
+ return`<div class="ttl"><h1 id="hd">Cleaning</h1></div>
+ <div class="chips cs" data-glide="csec" role="group" aria-label="How often">${CSECT.map(([k,l])=>{const it=L[k]||[],d=cDone(k),n=it.filter(i=>d[i.id]).length;return`<button class="chip" data-act="csec" data-v="${k}" aria-pressed="${k==csec}" aria-label="${l}, ${n} of ${it.length} done">${l}<span class="cnt${n&&n==it.length?' all':''}">${n}/${it.length}</span></button>`}).join('')}</div>
+ <section class="card"><div class="ch"><h2>${label}</h2><span class="meta">Clears ${esc(nxt)}</span></div>
+  <div class="cbar" role="progressbar" aria-label="${label} chores done" aria-valuemin="0" aria-valuemax="${items.length}" aria-valuenow="${done}"><i style="width:${items.length?done/items.length*100:0}%"></i></div>
+  <p class="meta" style="margin:6px 0 4px">${done==items.length&&items.length?'All done. Nice work, you two.':`${done} of ${items.length} done`}</p>
+  ${rows}
+  <div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="lk" data-act="ced">${E.clean?'Done editing':'Edit list'}</button></div></section>`}
+function tgClean(id){const P=cPer(csec),dn=D.cdone[csec]||{},on=!(dn[id]&&dn[id].by),v=on?{by:ME,at:Date.now()}:null;
+ D.cdone[csec]={...dn,[id]:v};W('cleandone/'+P.k,{[id]:v});POP=`.ck[data-act=ctg][data-id="${id}"]`;R();
+ const items=cList()[csec]||[],d=cDone(csec),label=CSECT.find(x=>x[0]==csec)[1].toLowerCase();
+ if(on&&items.length&&items.every(i=>d[i.id]))log(`finished the ${label} cleaning`,'clean','clean_'+P.k);else if(!on)unlog('clean_'+P.k)}
+function saveClean(L){D.clean={...(D.clean||{}),sections:L};W('clean/list',{sections:L})}
+async function delClean(id,el){const L={...cList()},a=[...(L[csec]||[])],i=a.findIndex(x=>x.id==id);if(i<0)return;const it=a[i];await collapse(el);a.splice(i,1);L[csec]=a;saveClean(L);R();
+ const s=csec;toast(`Removed \u201c${it.txt}\u201d`,{undo:()=>{const M={...cList()},b=[...(M[s]||[])];if(!b.some(x=>x.id==it.id)){b.splice(Math.min(i,b.length),0,it);M[s]=b;saveClean(M);R()}}})}
+
+/* ---------- Money: paydays, subscriptions and a monthly budget for each of you ---------- */
+let mview='me',mM=null;
+const money$=n=>{n=+n||0;const neg=n<0;n=Math.abs(n);return(neg?'\u2212':'')+'$'+n.toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})};
+const num=v=>{const n=parseFloat(String(v||'').replace(/[^0-9.]/g,''));return isFinite(n)?Math.round(n*100)/100:0};
+const PAYF=[['weekly','Weekly'],['biweekly','Every 2 weeks'],['semi','Twice a month'],['monthly','Monthly']];
+const SUBF=[['monthly','Monthly'],['yearly','Yearly'],['weekly','Weekly']];
+const mDoc=p=>D.money[p]||{};
+const clampDay=(y,m,d)=>new Date(y,m,Math.min(d,new Date(y,m+1,0).getDate()));
+/* every date in [a,b] that something repeats on */
+function repeats(freq,anchor,a,b,d1,d2){const out=[],T=pd(today()),AN=anchor?pd(anchor):null;if(!anchor&&freq!='semi')return out;const push0=out.push.bind(out);out.push=k=>{const x=pd(k);if(AN&&x>=T&&x<AN)return 0;return push0(k)};
+ if(freq=='weekly'||freq=='biweekly'){const st=freq=='weekly'?7:14,A=pd(anchor);let n=Math.ceil(Math.round((a-A)/864e5)/st),x=addD(A,n*st);while(x<=b){if(x>=a)out.push(dk(x));x=addD(x,st)}return out}
+ if(freq=='semi'){for(let y=a.getFullYear(),m=a.getMonth();new Date(y,m,1)<=b;m++){[d1||1,d2||15].forEach(d=>{const x=clampDay(y,m,d);if(x>=a&&x<=b)out.push(dk(x))})}return out.sort()}
+ const A=pd(anchor);for(let y=a.getFullYear(),m=a.getMonth();new Date(y,m,1)<=b;m++){if(freq=='yearly'&&m%12!=A.getMonth())continue;const x=clampDay(y,m,A.getDate());if(x>=a&&x<=b)out.push(dk(x))}return out}
+const payDays=(p,a,b)=>{const P=mDoc(p).pay;return P?repeats(P.freq,P.d,a,b,P.d1,P.d2):[]};
+const nextOf=(freq,anchor,d1,d2)=>{const t=pd(today());return repeats(freq,anchor,t,addD(t,400),d1,d2)[0]||null};
+function vMoney(){const p=mview=='me'?ME:THEM(),M=mDoc(p),P=M.pay,subs=M.subs||[],bud=M.bud||[],t=pd(today()),m0=mM||new Date(t.getFullYear(),t.getMonth(),1),m1=new Date(m0.getFullYear(),m0.getMonth()+1,0);
+ const sp=(D.spend[p+'_'+ymOf(m0)]||{}),pays=payDays(p,m0,m1),inc=P&&P.amt?pays.length*P.amt:0;
+ const subRows=subs.map(s=>({...s,next:nextOf(s.freq,s.d),inMonth:repeats(s.freq,s.d,m0,m1).length})).sort((a,b)=>(a.next||'9').localeCompare(b.next||'9'));
+ const subT=subRows.reduce((n,s)=>n+s.inMonth*(s.amt||0),0),budT=bud.reduce((n,b)=>n+Math.max(b.amt||0,sp[b.id]||0),0),spentT=bud.reduce((n,b)=>n+(sp[b.id]||0),0),left=inc-subT-budT;
+ const nxt=P?nextOf(P.freq,P.d,P.d1,P.d2):null,dd=nxt?Math.round((pd(nxt)-t)/864e5):0,name=p==ME?'you':esc(NM(p)),mName=MFULL[m0.getMonth()],curM=ymOf(m0)==ymOf(t);
+ const payCard=E.pay?payForm(P):P?`<div class="payday" style="--c:${COL[p]}"><span class="meta">Next payday</span><b>${dd==0?'Today':dd==1?'Tomorrow':fmtDay(nxt)}</b><span>${dd>1?`in ${dd} days \u00b7 `:''}${PAYF.find(x=>x[0]==P.freq)[1]}${P.freq=='semi'?` (the ${ord(P.d1||1)} and ${ord(P.d2||15)})`:''}${P.amt?` \u00b7 ${money$(P.amt)}`:''}</span></div><div style="display:flex;justify-content:flex-end"><button class="lk" data-act="pay">Change</button></div>`
+  :`<p class="empty">When ${p==ME?'do you':'does '+esc(NM(p))} get paid?</p><button class="btn me" data-act="pay">Add paydays</button>`;
+ const segs=inc?[[subT,'#c8336a','Subscriptions'],[budT,'#b45309','Budget'],[Math.max(left,0),'#2f7a52','Left over'],[Math.max(-left,0),'repeating-linear-gradient(135deg,#c03a4e 0 6px,#e0697c 6px 12px)','Short']]:[];
+ const bar=inc?`<div class="mbar" role="img" aria-label="${esc(`Of ${money$(inc)} coming in: ${money$(subT)} subscriptions, ${money$(budT)} budget, ${money$(left)} left over`)}">${segs.filter(s=>s[0]>0).map(s=>`<i style="flex:${s[0]};background:${s[1]}"></i>`).join('')}</div><div class="mleg">${segs.filter((s,i)=>s[0]>0||i<2).map(s=>`<span><i style="background:${s[1]}"></i>${s[2]} <b>${money$(s[0])}</b></span>`).join('')}</div>`:'';
+ return`<div class="ttl"><h1 id="hd">Money</h1></div>
+ <div class="seg" data-glide="mseg" role="group" aria-label="Whose money"><button data-act="mview" data-v="me" aria-pressed="${mview=='me'}">${esc(NM(ME))}</button><button data-act="mview" data-v="them" aria-pressed="${mview=='them'}">${esc(NM(THEM()))}</button></div>
+ <section class="card"><div class="ch"><h2>Payday</h2></div>${payCard}</section>
+ <section class="card"><div class="ch"><button class="rb" data-act="mm" data-n="-1" aria-label="Previous month">\u2039</button><h2 style="text-align:center">${mName}${m0.getFullYear()!=t.getFullYear()?' '+m0.getFullYear():''}</h2><button class="rb" data-act="mm" data-n="1" aria-label="Next month">\u203a</button></div>
+  ${bar}
+  <dl class="msum"><div><dt>Paychecks${pays.length?` (${pays.length})`:''}</dt><dd>${P&&P.amt?money$(inc):P?'<span class="meta">Add an amount</span>':'\u2014'}</dd></div><div><dt>Subscriptions</dt><dd>${subT?'\u2212'+money$(subT):money$(0)}</dd></div><div><dt>Budget</dt><dd>${budT?'\u2212'+money$(budT):money$(0)}</dd></div><div class="tot"><dt>${left<0&&inc?'Short':'Left over'}</dt><dd class="${left<0?'neg':''}">${inc?money$(left):'\u2014'}</dd></div></dl>
+  ${curM?'':`<div style="text-align:center;margin-top:8px"><button class="lk" data-act="mm" data-n="0">Back to this month</button></div>`}</section>
+ <section class="card"><div class="ch"><h2>Subscriptions</h2><span class="meta">${money$(subT)} in ${mName}</span></div>
+  ${subRows.length?`<ul class="ls">${subRows.map(s=>{const dn=s.next?Math.round((pd(s.next)-t)/864e5):null;if(E.sedit==s.id)return`<li class="row"><form id="seditf" data-id="${s.id}" style="display:grid;gap:8px;padding:10px 0"><input class="fld" name="name" value="${esc(s.name)}" aria-label="Name" required autocomplete="off"><div class="two"><input class="fld" name="amt" inputmode="decimal" value="${s.amt||''}" aria-label="Amount" autocomplete="off"><input class="fld" type="date" name="d" value="${s.next||s.d}" aria-label="Next charge date"></div><div style="display:flex;gap:8px"><button class="btn me" style="flex:1">Save</button><button type="button" class="btn lt" data-act="sedit" data-id="${s.id}">Cancel</button></div></form></li>`;
+  return`<li class="row"><div class="fg"><button class="tx txb" data-act="sedit" data-id="${s.id}" aria-label="Edit ${esc(s.name)}, ${money$(s.amt)}"><b>${esc(s.name)}</b><small>${money$(s.amt)} \u00b7 ${SUBF.find(x=>x[0]==s.freq)[1].toLowerCase()}</small></button><span class="due${dn!=null&&dn<=3?' soon':''}">${s.next?(dn==0?'Today':dn==1?'Tomorrow':fmtDay(s.next).replace(/^\w+, /,'')):''}</span><button class="x" data-act="sdel" data-id="${s.id}" aria-label="Delete ${esc(s.name)}">\u00d7</button></div></li>`}).join('')}</ul>`:`<p class="empty">No subscriptions yet.</p>`}
+  ${E.sub?`<form id="subf" style="display:grid;gap:10px;margin-top:12px"><input class="fld" id="sName" name="name" placeholder="Netflix, gym, phone\u2026" aria-label="Name" required autocomplete="off"><div class="two"><input class="fld" id="sAmt" name="amt" inputmode="decimal" placeholder="$ amount" aria-label="Amount" required autocomplete="off"><input class="fld" id="sDate" type="date" name="d" value="${today()}" aria-label="Next charge date" required></div><div class="chips" data-glide="subf">${SUBF.map(([v,l])=>`<button type="button" class="chip" data-act="sfreq" data-v="${v}" aria-pressed="${sfreq==v}">${l}</button>`).join('')}</div><div style="display:flex;gap:8px"><button class="btn me" id="subBtn" style="flex:1">Save</button><button type="button" class="btn lt" data-act="sub">Cancel</button></div></form>`:`<div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="lk" data-act="sub">+ Add</button></div>`}</section>
+ <section class="card"><div class="ch"><h2>Budget</h2><span class="meta">${money$(spentT)} of ${money$(bud.reduce((n,b)=>n+(b.amt||0),0))} spent</span></div>
+  ${bud.length?`<ul class="ls">${bud.map(b=>{const s=sp[b.id]||0,pc=b.amt?Math.min(s/b.amt,1)*100:0,over=b.amt&&s>b.amt;if(E.bedit==b.id)return`<li class="row"><form class="add" id="beditf" data-id="${b.id}" style="padding:8px 0"><input class="fld" name="name" value="${esc(b.name)}" aria-label="Category" required autocomplete="off"><input class="fld" style="flex:0 0 96px" name="amt" inputmode="decimal" value="${b.amt||''}" aria-label="Monthly amount" autocomplete="off"><button class="btn">Save</button></form></li>`;
+  return`<li class="row brow"><div class="fg"><div class="tx"><button class="txb" data-act="bedit" data-id="${b.id}" aria-label="Edit ${esc(b.name)}"><b>${esc(b.name)}</b></button><small class="${over?'neg':''}">${money$(s)} of ${money$(b.amt)}${over?` \u00b7 ${money$(s-b.amt)} over`:b.amt?` \u00b7 ${money$(b.amt-s)} left`:''}</small><span class="bbar"><i style="width:${pc}%;${over?'background:#c03a4e':''}"></i></span></div><button class="lk" data-act="spend" data-id="${b.id}" aria-label="Add spending to ${esc(b.name)}">+ $</button><button class="x" data-act="bdel" data-id="${b.id}" aria-label="Delete ${esc(b.name)}">\u00d7</button></div>${E.spend==b.id?`<form class="add" id="spendf" data-id="${b.id}"><input class="fld" id="spendIn" name="amt" inputmode="decimal" placeholder="Amount (use \u2212 to take off)" aria-label="Amount spent on ${esc(b.name)}" autocomplete="off"><button class="btn">Add</button></form>`:''}</li>`}).join('')}</ul>`:`<p class="empty">Set an amount for things like rent, groceries or gas.</p>`}
+  <form class="add" id="budf"><input class="fld" name="name" id="bName" placeholder="Category" aria-label="Budget category" autocomplete="off"><input class="fld" style="flex:0 0 104px" name="amt" id="bAmt" inputmode="decimal" placeholder="$ / month" aria-label="Monthly amount" autocomplete="off"><button class="btn">Add</button></form></section>`}
+const ord=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
+let pfreq='biweekly',sfreq='monthly';
+function payForm(P){P=P||{};return`<form id="payf" style="display:grid;gap:10px"><span class="lb" style="margin:0">How often</span><div class="chips" data-glide="payf">${PAYF.map(([v,l])=>`<button type="button" class="chip" data-act="pfreq" data-v="${v}" aria-pressed="${pfreq==v}">${l}</button>`).join('')}</div>
+ ${pfreq=='semi'?`<div class="two"><label class="meta">First day<input class="fld" name="d1" type="number" min="1" max="31" value="${P.d1||1}" aria-label="First payday of the month"></label><label class="meta">Second day<input class="fld" name="d2" type="number" min="1" max="31" value="${P.d2||15}" aria-label="Second payday of the month"></label></div>`
+  :`<label class="meta">${pfreq=='monthly'?'A payday':'Next payday'}<input class="fld" name="d" type="date" value="${P.d||today()}" aria-label="Next payday" required></label>`}
+ <label class="meta">Take-home per paycheck (optional)<input class="fld" name="amt" inputmode="decimal" placeholder="$" value="${P.amt||''}" aria-label="Take-home per paycheck" autocomplete="off"></label>
+ <div style="display:flex;gap:8px"><button class="btn me" id="payBtn" style="flex:1">Save</button><button type="button" class="btn lt" data-act="pay">Cancel</button>${P.freq?'<button type="button" class="btn lt" data-act="payrm">Remove</button>':''}</div></form>`}
+const mP=()=>mview=='me'?ME:THEM();
+function saveMoney(p,patch){D.money[p]={...mDoc(p),...patch};W('money/'+p,patch)}
+function delSub(id){const p=mP(),a=[...(mDoc(p).subs||[])],i=a.findIndex(x=>x.id==id);if(i<0)return;const s=a.splice(i,1)[0];saveMoney(p,{subs:a});R();toast(`Deleted \u201c${s.name}\u201d`,{undo:()=>{const b=[...(mDoc(p).subs||[])];b.splice(i,0,s);saveMoney(p,{subs:b});R()}})}
+function delBud(id){const p=mP(),a=[...(mDoc(p).bud||[])],i=a.findIndex(x=>x.id==id);if(i<0)return;const s=a.splice(i,1)[0];saveMoney(p,{bud:a});R();toast(`Deleted \u201c${s.name}\u201d`,{undo:()=>{const b=[...(mDoc(p).bud||[])];b.splice(i,0,s);saveMoney(p,{bud:b});R()}})}
+
 /* ---------- glide, odometer, ring, decode ---------- */
 const GP={},OV={},RV={};
 function glideAll(){document.querySelectorAll('[data-glide]').forEach(g=>{let p=g.querySelector(':scope>.glider');if(!p){p=document.createElement('span');p.className='glider';p.setAttribute('aria-hidden','true');g.prepend(p)}
@@ -446,7 +557,7 @@ function ringRun(){const c=$('ringfg');if(!c)return;const k=c.dataset.k,v=+c.dat
 function decode(el){if(!el||RM())return;const nodes=[],tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);while(tw.nextNode())nodes.push([tw.currentNode,tw.currentNode.nodeValue]);
  const total=nodes.reduce((a,n)=>a+n[1].length,0)||1,CH='abcdefghijklmnopqrstuvwxyz',t0=performance.now(),Dur=750;el.setAttribute('aria-label',el.textContent);
  const f=t=>{const p=Math.min(1,(t-t0)/Dur);let k=0;nodes.forEach(([n,s])=>{n.nodeValue=[...s].map(c=>{const r=k++/total;if(r<p*1.15-.15||!/[a-z]/i.test(c))return c;const z=CH[Math.random()*26|0];return c===c.toUpperCase()?z.toUpperCase():z}).join('')});if(p<1&&el.isConnected)requestAnimationFrame(f);else{nodes.forEach(([n,s])=>n.nodeValue=s);el.removeAttribute('aria-label')}};requestAnimationFrame(f)}
-function after(){glideAll();odoRun();ringRun();monAnim();if(pendFocus){const f=document.querySelector(pendFocus);pendFocus=null;f&&f.focus({preventScroll:true})}if(POP){const p=document.querySelector(POP);if(p)p.classList.add('pop');POP=null}}
+function after(){document.querySelectorAll('.cs').forEach(cs=>{const c=cs.querySelector('[aria-pressed=true]');if(!c)return;const l=c.offsetLeft-16,r=c.offsetLeft+c.offsetWidth+16-cs.clientWidth;if(cs.scrollLeft>l)cs.scrollLeft=l;else if(cs.scrollLeft<r)cs.scrollLeft=r});glideAll();odoRun();ringRun();monAnim();if(pendFocus){const f=document.querySelector(pendFocus);pendFocus=null;f&&f.focus({preventScroll:true})}if(POP){const p=document.querySelector(POP);if(p)p.classList.add('pop');POP=null}}
 
 /* ---------- toasts ---------- */
 const TS=[];
@@ -497,6 +608,22 @@ function closeSet(){const ov=$('ov');ov.hidden=true;ov.innerHTML='';R();setTimeo
 
 /* ---------- actions ---------- */
 function myItems(){return[...((D.me[ME]&&D.me[ME].items)||[])]}
+/* ---------- morning and night routines: one checklist each, per person, clears every day ---------- */
+const RSEED={morning:['Drink a glass of water','Brush teeth','Wash face & skincare','Take vitamins','Get dressed'],night:['Wash face & skincare','Brush teeth & floss','Lay out tomorrow\u2019s clothes','Set an alarm','Phone on the charger']};
+let rpart=null;const rPart=()=>rpart||(new Date().getHours()<15?'morning':'night');
+const rItems=(p,part)=>{const v=D.me[p]&&D.me[p][part];return Array.isArray(v)?v:RSEED[part].map((txt,i)=>({id:'r'+part[0]+i,txt}))};
+function saveRoutine(part,items){D.me[ME]={...(D.me[ME]||{}),[part]:items};W('me/'+ME,{[part]:items})}
+function vRoutine(p){const mine=p==ME,part=rPart(),items=rItems(p,part),rc=(D.day[p]||{}).rchecks||{},done=items.filter(i=>rc[i.id]).length;
+ const body=E.rout&&mine?`<div class="eb">${items.map(it=>`<div class="erow"><input class="fld" id="r-${it.id}" data-rf="${part}" data-id="${it.id}" value="${esc(it.txt)}" aria-label="Step"><button class="x" data-act="rdel" data-id="${it.id}" aria-label="Delete ${esc(it.txt)}">\u00d7</button></div>`).join('')}</div>
+  <form class="add" id="routf"><input class="fld" id="routIn" name="txt" placeholder="Add to your ${part} routine" aria-label="Add a step" autocomplete="off"><button class="btn">Add</button></form>`
+  :items.length?`<ul class="ls">${items.map(it=>{const on=!!rc[it.id];return`<li class="row${on?' done':''}"${mine?` data-tg="rt" data-id="${it.id}"`:''}>${mine?`<span class="sbg" aria-hidden="true"><span class="dn">${on?'Undo':'Done'}</span><span class="dl"></span></span>`:''}<div class="fg">${mine?`<button class="ck${on?' on':''}" data-act="rtg" data-id="${it.id}" aria-pressed="${on}" aria-label="${esc(it.txt)}">${CHK}</button>`:`<span class="ck${on?' on':''}" aria-hidden="true">${CHK}</span>`}<div class="tx"><b>${esc(it.txt)}</b></div></div></li>`}).join('')}</ul>`:`<p class="empty">No steps yet.</p>`;
+ return`<section class="card" style="--c:${COL[p]}"><div class="ch"><h2>${mine?'Routines':esc(NM(p))+'\u2019s routines'}</h2><span class="meta">${done} of ${items.length}${sel==today()?'':' \u00b7 '+rel(sel)}</span></div>
+ <div class="seg rseg" data-glide="rseg" role="group" aria-label="Which routine"><button data-act="rpart" data-v="morning" aria-pressed="${part=='morning'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>Morning</button><button data-act="rpart" data-v="night" aria-pressed="${part=='night'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Night</button></div>
+ <div class="cbar" role="progressbar" aria-label="${part} routine done" aria-valuemin="0" aria-valuemax="${items.length}" aria-valuenow="${done}"><i style="width:${items.length?done/items.length*100:0}%;background:${COL[p]}"></i></div>
+ ${body}
+ ${mine?`<div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="lk" data-act="red">${E.rout?'Done editing':'Edit routine'}</button></div>`:''}</section>`}
+function tgRout(id){const rc=(D.day[ME]&&D.day[ME].rchecks)||{},on=!rc[id];D.day[ME]={...D.day[ME],rchecks:{...rc,[id]:on}};W(`days/${ME}_${sel}`,{rchecks:{[id]:on},d:sel});POP=`.ck[data-act=rtg][data-id="${id}"]`;pendFocus=`[data-act=rtg][data-id="${id}"]`;R();
+ const part=rPart(),it=rItems(ME,part),c2=D.day[ME].rchecks;if(on&&sel==today()&&it.length&&it.every(i=>c2[i.id]))log(`finished their ${part} routine`,'rout','rout_'+part+'_'+sel);else if(!on)unlog('rout_'+part+'_'+sel)}
 function saveItems(items){D.me[ME]={...(D.me[ME]||{}),items};W('me/'+ME,{items})}
 async function delItem(id,el){const items=myItems(),i=items.findIndex(x=>x.id==id);if(i<0)return;const it=items[i];await collapse(el);items.splice(i,1);saveItems(items);R();
  toast(`Removed \u201c${it.txt}\u201d`,{undo:()=>{const a=myItems();if(!a.some(x=>x.id==it.id)){a.splice(Math.min(i,a.length),0,it);saveItems(a);R()}}})}
@@ -516,7 +643,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,Dt=b.dataset;
  switch(a){
  case'tg':tgItem(Dt.id);return;
- case'gtg':tgGroc(Dt.id);return;
+ case'gtg':tgGroc(Dt.id);pendFocus=`[data-act=gtg][data-id="${Dt.id}"]`;after();return;
  case'idel':delItem(Dt.id,b.closest('.erow'));return;
  case'xdel':delExtra(Dt.id,b.closest('.row'));return;
  case'ask':openAsk(b);return;
@@ -530,7 +657,27 @@ document.addEventListener('click',e=>{
  case'pdel':delPlan(Dt.id,b.closest('.row'));return;
  case'gdel':delGroc(Dt.id,b.closest('.row'));return;
  case'ed':E.list=!E.list;R();return;
- case'view':view=Dt.v;R();return;
+ case'view':view=Dt.v;pendFocus=`[data-act=view][data-v="${Dt.v}"]`;R();return;
+ case'csec':csec=Dt.v;LS.set('op-csec',csec);E.clean=false;subClean();pendFocus=`[data-act=csec][data-v="${Dt.v}"]`;R();return;
+ case'rtg':tgRout(Dt.id);return;
+ case'rpart':rpart=Dt.v;E.rout=false;pendFocus=`[data-act=rpart][data-v="${Dt.v}"]`;R();return;
+ case'red':E.rout=!E.rout;R();if(E.rout)setTimeout(()=>{const n=$('routIn');n&&n.focus({preventScroll:true})},30);return;
+ case'rdel':{const part=rPart(),a=[...rItems(ME,part)],i=a.findIndex(x=>x.id==Dt.id);if(i<0)return;const it=a[i];collapse(b.closest('.erow')).then(()=>{a.splice(i,1);saveRoutine(part,a);R();toast(`Removed \u201c${it.txt}\u201d`,{undo:()=>{const c=[...rItems(ME,part)];if(!c.some(x=>x.id==it.id)){c.splice(Math.min(i,c.length),0,it);saveRoutine(part,c);R()}}})});return}
+ case'ctg':tgClean(Dt.id);pendFocus=`[data-act=ctg][data-id="${Dt.id}"]`;after();return;
+ case'ced':E.clean=!E.clean;R();if(E.clean)setTimeout(()=>{const n=$('cleanIn');n&&n.focus({preventScroll:true})},30);return;
+ case'cdel':delClean(Dt.id,b.closest('.erow'));return;
+ case'mview':mview=Dt.v;E={};pendFocus=`[data-act=mview][data-v="${Dt.v}"]`;R();return;
+ case'mm':{const t=new Date();mM=+Dt.n?new Date((mM||new Date(t.getFullYear(),t.getMonth(),1)).getFullYear(),(mM||new Date(t.getFullYear(),t.getMonth(),1)).getMonth()+(+Dt.n),1):null;R();return}
+ case'pay':E.pay=!E.pay;if(E.pay){const P=mDoc(mP()).pay;pfreq=(P&&P.freq)||'biweekly'}R();return;
+ case'pfreq':pfreq=Dt.v;R();return;
+ case'payrm':{const p=mP(),old=mDoc(p).pay;saveMoney(p,{pay:null});E.pay=false;R();toast('Paydays removed',{undo:()=>{saveMoney(p,{pay:old});R()}});return}
+ case'sub':E.sub=!E.sub;sfreq='monthly';R();if(E.sub)setTimeout(()=>{const n=$('sName');n&&n.focus()},30);return;
+ case'sfreq':sfreq=Dt.v;document.querySelectorAll('[data-act=sfreq]').forEach(c=>c.setAttribute('aria-pressed',c.dataset.v==sfreq));glideAll();return;
+ case'sdel':delSub(Dt.id);return;
+ case'sedit':E.sedit=E.sedit==Dt.id?null:Dt.id;R();return;
+ case'bedit':E.bedit=E.bedit==Dt.id?null:Dt.id;R();setTimeout(()=>{const n=document.querySelector('#beditf input');n&&n.focus()},30);return;
+ case'bdel':delBud(Dt.id);return;
+ case'spend':E.spend=E.spend==Dt.id?null:Dt.id;R();setTimeout(()=>{const n=$('spendIn');n&&n.focus()},30);return;
  case'day':sel=dk(addD(pd(sel),+Dt.n));subDays();R();return;
  case'water':{const n=+Dt.n,w=(D.day[ME]&&D.day[ME].water)||0,v=w==n?n-1:n;D.day[ME]={...D.day[ME],water:v};W(`days/${ME}_${sel}`,{water:v,d:sel});POP=`.drop[data-n="${n}"]`;R();return}
  case'mood':{const cur=D.day[ME]&&D.day[ME].mood,v=cur==Dt.v?'':Dt.v;D.day[ME]={...D.day[ME],mood:v};W(`days/${ME}_${sel}`,{mood:v,d:sel});R();if(sel==today()){if(v)log(`is feeling ${v.toLowerCase()}`,'mood','mood_'+sel);else unlog('mood_'+sel)}return}
@@ -559,6 +706,14 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
   SP='spaces/'+SID;await DB.set(SP,{people:{a:{name:me},b:{name:them}},created:Date.now()});DB.set(SP+'/me/a',{items:seedList(),goal:8});DB.set(SP+'/me/b',{items:seedList(),goal:8});
   history.replaceState(null,'','?s='+SID+(MOCK?'&mock=1':'')+'#today');start();return}
  if(f.id=='itemf'){const txt=v('txt'),t=String(fd.get('t')||'');if(!txt)return;const items=myItems(),it={id:uid(6),t,txt};let i=items.length;if(t){const j=items.findIndex(x=>x.t&&x.t>t);if(j>-1)i=j}items.splice(i,0,it);saveItems(items);f.reset();R();setTimeout(()=>{const n=$('newItem');if(n){n.value='';n.focus()}},0);return}
+ if(f.id=='routf'){const txt=v('txt');if(!txt)return;const part=rPart();saveRoutine(part,[...rItems(ME,part),{id:uid(6),txt}]);R();setTimeout(()=>{const n=$('routIn');if(n){n.value='';n.focus()}},0);return}
+ if(f.id=='cleanf'){const txt=v('txt');if(!txt)return;const L={...cList()},a=[...(L[csec]||[])];a.push({id:uid(6),txt});L[csec]=a;saveClean(L);R();setTimeout(()=>{const n=$('cleanIn');if(n){n.value='';n.focus()}},0);return}
+ if(f.id=='payf'){const p=mP(),pay={freq:pfreq,amt:num(fd.get('amt'))||null};if(pfreq=='semi'){pay.d1=Math.min(31,Math.max(1,+fd.get('d1')||1));pay.d2=Math.min(31,Math.max(1,+fd.get('d2')||15));pay.d=null}else{pay.d=String(fd.get('d')||today());pay.d1=pay.d2=null}await progress($('payBtn'));saveMoney(p,{pay});E.pay=false;R();return}
+ if(f.id=='subf'){const p=mP(),name=v('name'),amt=num(fd.get('amt')),d=String(fd.get('d')||today());if(!name)return;await progress($('subBtn'));saveMoney(p,{subs:[...(mDoc(p).subs||[]),{id:uid(6),name,amt,freq:sfreq,d}]});E.sub=false;R();return}
+ if(f.id=='seditf'){const p=mP(),id=f.dataset.id;saveMoney(p,{subs:(mDoc(p).subs||[]).map(x=>x.id==id?{...x,name:v('name')||x.name,amt:num(fd.get('amt')),d:String(fd.get('d')||x.d)}:x)});E.sedit=null;R();return}
+ if(f.id=='beditf'){const p=mP(),id=f.dataset.id;saveMoney(p,{bud:(mDoc(p).bud||[]).map(x=>x.id==id?{...x,name:v('name')||x.name,amt:num(fd.get('amt'))}:x)});E.bedit=null;R();return}
+ if(f.id=='budf'){const p=mP(),name=v('name'),amt=num(fd.get('amt'));if(!name)return;saveMoney(p,{bud:[...(mDoc(p).bud||[]),{id:uid(6),name,amt}]});R();setTimeout(()=>{const n=$('bName'),m=$('bAmt');if(m)m.value='';if(n){n.value='';n.focus()}},0);return}
+ if(f.id=='spendf'){const p=mP(),id=f.dataset.id,raw=String(fd.get('amt')||''),amt=(/^\s*[-\u2212]/.test(raw)?-1:1)*num(raw);if(!amt)return;const t=new Date(),m0=mM||new Date(t.getFullYear(),t.getMonth(),1),k=p+'_'+ymOf(m0),cur=(D.spend[k]||{})[id]||0,nv=Math.max(0,Math.round((cur+amt)*100)/100);D.spend[k]={...(D.spend[k]||{}),[id]:nv};W('spend/'+k,{[id]:nv});E.spend=null;R();pendFocus=`[data-act=spend][data-id="${id}"]`;after();toast(nv<cur?`Took off ${money$(cur-nv)}`:`Added ${money$(nv-cur)}`,{undo:()=>{D.spend[k]={...(D.spend[k]||{}),[id]:cur};W('spend/'+k,{[id]:cur});R()},done:'Undone'});return}
  if(f.id=='notef'){const txt=v('txt');if(!txt)return;const id=uid(),n={by:ME,txt,at:Date.now()};D.notes=[...D.notes,{id,...n}];W('notes/'+id,n);log('left you a note','note');$('noteIn').value='';R();return}
  if(f.id=='grocf'){const txt=v('txt');if(!txt)return;const id=uid(),g={txt,done:false,by:ME,at:Date.now()};D.groc=[...D.groc,{id,...g}];W('groc/'+id,g);log(`added ${txt} to groceries`,'groc');$('grocIn').value='';R();setTimeout(()=>{const n=$('grocIn');n&&n.focus()},0);return}
  if(f.id=='planf'){const txt=v('txt'),d=String(fd.get('d')||today()),t=String(fd.get('t')||'');if(!txt)return;const w=who;await progress($('planBtn'));const id=uid(),p={txt,d,t,who:w,by:ME,at:Date.now()};D.plans=[...D.plans,{id,...p}];W('plans/'+id,p);log(`added a plan: ${txt} (${rel(d)}${t?' at '+fmtT(t):''})`,'plan');addOpen=false;planSel=d;{const x=pd(d);planM=new Date(x.getFullYear(),x.getMonth(),1)}setTimeout(R,RM()?0:450);return}
@@ -567,6 +722,8 @@ document.addEventListener('input',e=>{if(e.target.id=='askIn')askPrev()});
 $('photoIn').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';addPhoto(f)});
 document.addEventListener('change',e=>{const t=e.target,Dt=t.dataset;
  if(Dt.meal){const k=Dt.meal,val=t.value.trim(),old=(D.meals[k]||{}).dinner||'';if(val==old)return;D.meals[k]={dinner:val,by:ME};W('meals/'+k,{dinner:val,by:ME,at:Date.now()});if(val)log(`planned dinner for ${rel(k)}: ${val}`,'meal','meal_'+k);else unlog('meal_'+k);R();return}
+ if(Dt.rf){const part=Dt.rf,a=rItems(ME,part).map(x=>x.id==Dt.id?{...x,txt:t.value.trim()||x.txt}:x);saveRoutine(part,a);return}
+ if(Dt.cf){const L={...cList()},a=(L[csec]||[]).map(x=>x.id==Dt.id?{...x,txt:t.value.trim()||x.txt}:x);L[csec]=a;saveClean(L);return}
  if(Dt.ef){const items=myItems(),it=items.find(x=>x.id==Dt.id);if(!it)return;it[Dt.ef]=t.value;saveItems(items);return}
  if(Dt.name){const val=t.value.trim();if(!val)return;DB.set(SP,{people:{[Dt.name]:{name:val}}});return}
 });
@@ -597,7 +754,7 @@ document.addEventListener('pointerdown',e=>{
  const h=e.target.closest('[data-hold]');if(h&&e.button==0){holdStart(h);return}
  const g=e.target.closest('.grip');if(g&&e.button==0){e.preventDefault();const row=g.closest('.erow'),rows=[...row.parentElement.children],i0=rows.indexOf(row),Rc=rows.map(r=>r.getBoundingClientRect());try{g.setPointerCapture(e.pointerId)}catch(er){}row.classList.add('lift');drag={g,row,rows,i0,Rc,h:Rc[i0].height,y0:e.clientY,to:i0};return}
  const wl=e.target.closest('.wall');if(wl&&(e.pointerType=='touch'||e.pointerType=='pen')&&!e.target.closest('.wt')){wsw={x0:e.clientX,y0:e.clientY,id:e.pointerId};return}
- const row=e.target.closest('.row[data-x]');if(row&&(e.pointerType=='touch'||e.pointerType=='pen')&&!e.target.closest('input,.avs'))swp={row,fg:row.querySelector('.fg'),x0:e.clientX,y0:e.clientY,id:e.pointerId,on:false,dx:0};
+ const row=e.target.closest('.row[data-x],.row[data-tg]');if(row&&(e.pointerType=='touch'||e.pointerType=='pen')&&!e.target.closest('input,.avs'))swp={row,fg:row.querySelector('.fg'),x0:e.clientX,y0:e.clientY,id:e.pointerId,on:false,dx:0};
 });
 document.addEventListener('pointermove',e=>{
  if(drag){const dy=e.clientY-drag.y0,{Rc,i0,h}=drag;drag.row.style.transform=`translateY(${dy}px) scale(1.03)`;const c=Rc[i0].top+h/2+dy;let to=i0;for(let j=0;j<i0;j++)if(c<Rc[j].top+Rc[j].height/2){to=j;break}for(let j=i0+1;j<Rc.length;j++)if(c>Rc[j].top+Rc[j].height/2)to=j;drag.to=to;
@@ -612,7 +769,7 @@ function pEnd(e){holdEnd();
  if(swp&&(!e.pointerId||e.pointerId==swp.id)){const s=swp;swp=null;if(!s.on)return;swallow=true;setTimeout(()=>swallow=false,60);const Dt=s.row.dataset,reset=()=>s.row.classList.remove('swiping','sr-l','sr-r','arm');
   if(s.dx<-90&&Dt.x&&e.type!='pointercancel'){s.fg.animate([{transform:`translateX(${s.dx}px)`},{transform:'translateX(-110%)'}],{duration:180,easing:'ease-in',fill:'forwards'}).onfinish=()=>{(Dt.x=='pdel'?delPlan:Dt.x=='xdel'?delExtra:delGroc)(Dt.id,s.row,true)};return}
   s.fg.animate([{transform:`translateX(${s.dx}px)`},{transform:'none'}],{duration:320,easing:'cubic-bezier(.3,1.4,.5,1)'});s.fg.style.transform='';
-  if(s.dx>90&&Dt.tg&&e.type!='pointercancel')setTimeout(()=>{reset();Dt.x=='gdel'?tgGroc(Dt.id):tgItem(Dt.id)},220);else setTimeout(reset,320)}}
+  if(s.dx>90&&Dt.tg&&e.type!='pointercancel')setTimeout(()=>{reset();Dt.x=='gdel'?tgGroc(Dt.id):Dt.tg=='cl'?tgClean(Dt.id):Dt.tg=='rt'?tgRout(Dt.id):tgItem(Dt.id)},220);else setTimeout(reset,320)}}
 document.addEventListener('pointerup',pEnd);document.addEventListener('pointercancel',pEnd);
 document.addEventListener('pointerout',e=>{if(hold&&e.target.closest&&e.target.closest('[data-hold]')===hold.b&&!hold.b.contains(e.relatedTarget))holdEnd()});
 
@@ -687,11 +844,11 @@ function grabTime(s,L){let t=null,m;const pm=/\b(tonight|evening|night|dinner|da
  else if(m=s.match(new RegExp(`\\b${AT}\\s+(${W2})(?:\\s+(thirty|fifteen|forty[- ]?five|o'?clock))?\\b`,'i'))){set(NUMW[m[1].toLowerCase()],MW[(m[2]||'').toLowerCase().replace('-',' ')]||0);s=s.replace(m[0],' ')}
  else if(m=s.match(/\b(\d{1,2}):(\d{2})\b/)){set(m[1],m[2]);s=s.replace(m[0],' ')}
  else if(m=s.match(/\b(?:at\s+|around\s+|by\s+)?(?:noon|midday|lunchtime)\b/i)){t='12:00';s=s.replace(m[0],' ')}
- s=s.replace(/\b(?:in the\s+)?(?:morning|afternoon|evening)\b|\b(?:after|before) (?:work|school|dinner|lunch|church)\b|\blater(?: on| today)?\b|\bat night\b/gi,' ');
+ s=s.replace(/\b(?:in the\s+)?(?:morning|afternoon|evening)\b|\b(?:after|before) (?:work|school|dinner|lunch|church)\b|\blater(?: on| today)?\b|\bat night\b|\bbefore bed(?:time)?\b|\bat bedtime\b/gi,' ');
  return{t,s}}
 const FILL=/\b(?:please|can you|could you|i(?:'ve| have) got to|i(?:'ve| have) to|i need to|i want to|i wanna|i(?:'d| would) like to|i(?:'m| am) going to|i(?:'m| am) gonna|i gotta|gotta|i should|i must|i(?:'ve| have)(?: got)?(?: an?)?|i(?:'ve| have)|remind me to|reminder to|remind me|don'?t forget to|dont forget to|remember to|make sure (?:to|i)|(?:may|can|could) i add(?: something)?|one more thing|i think|i may|i might|maybe|probably|add|put|schedule|need to|have to|i'?ll|um+|uh+|like|so)\b/gi;
 /* titles read like a calendar, not like a sentence: "I'm getting my haircut" -> "Getting my haircut" */
-function tidy(s){s=s.replace(/\s+/g,' ').trim();for(let i=0;i<4;i++)s=s.replace(/^[\s,.\-:;!?]+|[\s,.\-:;!?]+$/g,'').replace(/^(?:on|at|for|to|and|also|then|the|is|it'?s|so|ok|okay|oh|um|uh|well|and then|i'?m|im|i am|we'?re|we are|i|we|is|are|will be|be|hey|hi|yeah|alright|just)\s+/i,'').replace(/\s+(?:on|at|for|to|and|by|in|the|is|this|next|around|from|every|before|after|too|also|as well|then|which|oh|um|uh|so|ok|okay)$/i,'').trim();return capf(s)}
+function tidy(s){s=s.replace(/\s+/g,' ').trim();for(let i=0;i<4;i++)s=s.replace(/^[\s,.\-:;!?]+|[\s,.\-:;!?]+$/g,'').replace(/^(?:on|at|for|to|and|also|then|the|is|it'?s|so|ok|okay|oh|um|uh|well|and then|i'?m|im|i am|we'?re|we are|i|we|is|are|will be|be|hey|hi|yeah|alright|just|every)\s+/i,'').replace(/\s+(?:on|at|for|to|and|by|in|the|is|this|next|around|from|every|before|after|too|also|as well|then|which|oh|um|uh|so|ok|okay)$/i,'').trim();return capf(s)}
 const PROTECT=['mac and cheese','rice and beans','chips and salsa','peanut butter and jelly','pb and j','fish and chips','salt and pepper','bread and butter','spaghetti and meatballs','chicken and rice','chicken and waffles','biscuits and gravy','bacon and eggs','eggs and bacon','milk and cookies','shrimp and grits','burgers and fries','salt and vinegar','sweet and sour','half and half','pros and cons','bed bath and beyond','barnes and noble','bath and body works','rock and roll','macaroni and cheese'];
 /* dinner words: "tacos monday pasta tuesday" is a dinner plan, not a to-do */
 const FOODW=new Set('tacos taco pasta spaghetti chili lasagna pizza salmon leftovers ham turkey burgers burger soup steak steaks sushi enchiladas curry casserole meatloaf roast burritos burrito fajitas nachos quesadillas sandwiches salad wings ribs brisket ramen pho gumbo jambalaya fondue pancakes waffles takeout stew gnocchi ravioli alfredo meatballs risotto chicken shrimp fish tilapia cod pork chops kabobs bbq lobster crab hamburgers dumplings stroganoff paella sliders gyros pierogies omelets stirfry stir tortellini carbonara pozole tamales chowder bisque cheeseseburgers pot pie potpie fry fried rice mac cheese grilled sloppy joes hot dogs french toast tikka masala pad thai shepherds shepherd\'s chinese thai mexican italian indian food breakfast out take'.split(' '));
@@ -722,6 +879,7 @@ function splitDates(c){return splitAt(c,gSpans(c),TAILT,true).flatMap(x=>splitAt
 const COMMONW=/^(?:my|her|his|the|our|their|a|an|friends?|parents|family|mom|dad|brother|sister|kids|coworkers|work|team|boss|neighbors|grandma|grandpa|aunt|uncle|cousins?|in-laws|everyone|people|dog|us|them|you|me|him|it|some|both|each|other|guys|girls)$/i;
 const FILLER=/^(?:only|just|oh|um+|uh+|so|ok|okay|well|yeah|also|like|and|then|too|plus|anyway|alright|right|hmm+|i|i'?m|im|i am|we|we'?re|and i|today i|today i'?ve|i'?ve|today)$/i;
 function clauses(text){const out=[];let t=' '+String(text||'').replace(/\b(dr|mr|mrs|ms|st|jr)\./gi,'$1').replace(/\s+-\s+/g,', ')+' ';
+ t=t.replace(/(\d),(\d{3})\b/g,'$1$2');
  PROTECT.forEach(p=>{t=t.replace(new RegExp('\\b'+p+'\\b','gi'),m=>m.replace(/ and /gi,' \u0001 '))});
  const P=escRe(NM(THEM())),NOTE=new RegExp(`^(?:please\\s+)?(?:(?:and|also|oh and)\\s+)?(?:tell|text|message|note to|let|remind)\\s+(?:${P}|her|him|my (?:girlfriend|boyfriend|gf|bf|babe|love|wife|husband))\\b`,'i');let si=0;
  t=t.replace(/\bbetween (\d{1,2}(?::\d{2})?\s*(?:am|pm)?) and (\d{1,2})/gi,'between $1 \u0001 $2');
@@ -730,6 +888,7 @@ function clauses(text){const out=[];let t=' '+String(text||'').replace(/\b(dr|mr
  t.split(/(?<=[.!?])\s+|\n+|[;]+/).forEach(sent=>{sent=sent.trim();if(!sent)return;const q=/\?\s*$/.test(sent);sent=sent.replace(/[.!?]+\s*$/,'');si++;
   const nw=(()=>{const m=sent.match(/\b(?:next week|the week after)\b(?!\s+(?:is|will)\b)/i);if(!m)return false;const e=m.index+m[0].length,sp=dSpans(sent).filter(z=>z.j>e&&new RegExp(`\\b(?:${WKR})\\b`,'i').test(sent.slice(z.i,z.j)));return sp.length>1&&!hasWords(sent.slice(e,Math.max(e,sp[0].i)).replace(/^\s*[:,]/,''))||/^\s*(?:(?:and|so|also|ok|okay)\s+)?(?:next week|the week after)\b/i.test(sent)&&dSpans(sent).length>1})();
   const mh=/\b(?:dinners?|meals?|menu|supper)\b/i.test(sent)&&dSpans(sent).length>1;
+  const rtm=sent.match(/\b(morning|night|nightly|evening|bedtime) routine\b/i),rt=rtm?(/morning/i.test(rtm[1])?'morning':'night'):null;
   /* keep "monday and wednesday" together, unless the second day starts its own thing ("market saturday and sunday we're ...") */
   {const sp=dSpans(sent);for(let k=sp.length-1;k>0;k--){let gap=sent.slice(sp[k-1].j,sp[k].i);const bare=/^\s+$/.test(gap)&&WKONLY.test(sent.slice(sp[k-1].i,sp[k-1].j).trim())&&WKONLY.test(sent.slice(sp[k].i,sp[k].j).trim());if(bare)gap=','+gap;else if(!/^\s*(?:,\s*(?:and\s+)?|and\s+|&\s*|or\s+|,?\s*and\s+on\s+)$/i.test(gap))continue;
     const before=sent.slice(0,sp[k-1].i).split(/,|\band\b|\bthen\b|\balso\b/i).pop(),after=sent.slice(sp[k].j);
@@ -738,7 +897,7 @@ function clauses(text){const out=[];let t=' '+String(text||'').replace(/\b(dr|mr
   const push=(x,cause)=>{x=x.trim().replace(/^(?:(?:our|the|my)\s+)?(?:dinners|meals|menu|(?:dinner|meal|supper)(?=\s*(?:plans?\b|this week|next week|for (?:the|this|next) week|:)))(?:\s+(?:plan|plans|for|this|next|the|week))*\s*:?\s*(?=\S)/i,m=>dSpans(x).length?'':m);if(!x||FILLER.test(x))return;
    /* "every morning make the bed every night take my meds" */
    const ev=x.search(/\s(?=every (?:morning|night|evening|day|afternoon)\b)/i);if(ev>0&&/^every (?:morning|night|evening|day|afternoon)\b/i.test(x)){push(x.slice(0,ev),cause);push(x.slice(ev),cause);return}
-   splitDates(x).forEach(y=>{if(!FILLER.test(y.trim()))out.push({c:y.replace(/\u0001/g,'and'),si,q,nw,mh,cause})})};
+   splitDates(x).forEach(y=>{if(!FILLER.test(y.trim()))out.push({c:y.replace(/\u0001/g,'and'),si,q,nw,mh,cause,rt})})};
   /* a note to them can be followed by more things: "tell maya X and tomorrow we're going to Y" */
   if(NOTE.test(sent)){let cut=-1;
    for(const z of dSpans(sent)){const pre=sent.slice(0,z.i),mm=pre.match(/(?:,\s*|\s)(?:and\s+)?(?:also\s+|then\s+|oh and\s+)?$/i);if(!mm||!/\band\b|,/.test(mm[0]))continue;if(/^\s*(?:,\s*)?(?:at\s+\S+\s+)?(?:we|we'?re|were|i|i'?m|im|i'?ll|ill|i have|she|he|my|our)\b/i.test(sent.slice(z.j,z.j+40))){cut=z.i-mm[0].length;break}}
@@ -759,7 +918,22 @@ function classify(raw,q,nw,mh){raw=raw.trim();if(!raw)return null;const L=raw.to
  if(m=raw.match(NOTE2(Pr)))
   return{k:'note',txt:capf(m[1].replace(/^to\s+/i,'').replace(/\bshe'?s\b|\bhe'?s\b/gi,'you\'re').replace(/\b(?:she|he) is\b/gi,'you are').replace(/\b(?:she|he)\b/gi,'you').replace(/\b(?:her|him)\b(?=\s*(?:$|[,.!?]|and\b|so\b|too\b|a lot\b|so much\b|today\b|tonight\b))/gi,'you').replace(/\b(?:her|his)\b/gi,'your').replace(/\bhim\b/gi,'you').trim())};
  if(/\bsend\b/.test(L)&&(/\bheart\b/.test(L)||new RegExp(`\\bsend (?:${Pr}|her|him|my (?:girlfriend|boyfriend|gf|bf|babe))\\b.*\\blove\\b`).test(L)))return{k:'heart'};
- const dailyRe=/\b(?:every ?day|daily|each day|every (?:morning|night|evening|afternoon))\b/gi,daily=dailyRe.test(L);
+ /* money: "I get paid every other friday, $1,850" / "Netflix $15.49 on the 20th" */
+ {raw=raw.replace(/\b(mon|tues|wednes|thurs|fri|satur|sun)days\b/gi,'$1day');const amtM=raw.match(/\$\s?(\d[\d,]*(?:\.\d{1,2})?)|\b(\d[\d,]*(?:\.\d{1,2})?)\s*(?:dollars|bucks)\b|(?<![\/:\d])\b(\d{1,5}\.\d{2})\b|\b(\d{1,5}(?:\.\d{2})?)\s*(?=(?:a|per|\/|every|each)\s*(?:month|mo|year|yr|week)\b|(?:monthly|yearly|weekly)\b)|(?:\b(?:paid|paycheck|payday|is|of|for|makes?|bring home)\s+)(\d{3,6}(?:\.\d{2})?)\b(?!\s*(?:st|nd|rd|th|am|pm|:))/i),amt=amtM?num(amtM[1]||amtM[2]||amtM[3]||amtM[4]||amtM[5]):null,whoM=new RegExp(`^(?:${Pr}|she|he)\\b`,'i').test(L)?THEM():ME,raw2=amtM?raw.replace(amtM[0],' '):raw;
+  if(/\b(?:get|gets|getting|got) paid\b|^(?:i'?m |i am |she'?s |he'?s |(?:i|she|he|we) (?:am |are |is )?)?paid\b|\bpay ?days?\b|\bpaychecks?\b/i.test(L)&&!/\bpay (?:the|my|our|for|rent|bills?)\b/i.test(L)){
+   const amt2=amt||(()=>{const m=L.replace(/\b\d{1,2}(?:st|nd|rd|th)\b|\b\d{1,2}\/\d{1,2}\b|\b\d{1,2}(?::\d{2})?\s*(?:am|pm)\b/g,' ').match(/\b(\d{3,6}(?:\.\d{2})?)\b/);return m?num(m[1]):null})();
+   const freq=/\bevery (?:other|2|two) (?:weeks?|mon|tue|wed|thu|fri|sat|sun)|\bbi-?weekly\b|\bevery other\b/i.test(L)?'biweekly':/\btwice a month\b|\bsemi-?monthly\b|\b1st and (?:the )?15th\b|\b15th and\b/i.test(L)?'semi':/\bevery week\b|\bweekly\b|\beach week\b|\bevery (?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\b/i.test(L)?'weekly':/\bmonthly\b|\bonce a month\b|\bevery month\b|\bon the \d|\bof the month\b/i.test(L)?'monthly':'biweekly';
+   const g=grabDate(raw2.replace(/\bevery (?:other )?/gi,'on '),nw);let d1=null,d2=null;if(freq=='semi'){const ns=[...L.matchAll(/\b(\d{1,2})(?:st|nd|rd|th)\b/g)].map(x=>+x[1]);d1=ns[0]||1;d2=ns[1]||(/\blast\b/.test(L)?31:15)}
+   let pdx=freq=='semi'?null:g.d||today();if(/\blast day of (?:the|every|each) month\b|\bend of (?:the|every|each) month\b/i.test(L)){const t=new Date();pdx=dk(new Date(t.getFullYear(),t.getMonth()+1,0));return{k:'pay',txt:'Payday',freq:'monthly',pd:pdx,d1:null,d2:null,amt:amt2,p:whoM}}
+   return{k:'pay',txt:'Payday',freq,pd:pdx,d1,d2,amt:amt2,p:whoM}}
+  const SUBN=/\b(?:netflix|hulu|spotify|disney\+|disney plus|hbo max|youtube tv|youtube premium|youtube music|apple (?:music|tv\+?|one)|icloud(?:\+| storage)?|amazon prime|prime video|peacock|paramount\+|paramount plus|xbox game pass|game pass|playstation plus|ps plus|nintendo (?:switch )?online|audible|kindle unlimited|chatgpt(?: plus)?|gym membership|planet fitness|patreon|crunchyroll|sirius ?xm|dashpass|uber one|instacart\+?|walmart\+|costco membership|car insurance|renters insurance|phone bill|internet bill)\b/i;
+  const BILL=/\b(?:rent|mortgage|car (?:payment|note|insurance)|insurance|phone(?: bill)?|internet|wifi|electric(?:ity)?(?: bill)?|power bill|water bill|gas bill|utilities|gym|student loans?|loan|credit card|daycare|storage unit|hoa)\b/i;
+  if((/\bsubscriptions?\b|\bmembership\b/i.test(L)||SUBN.test(L)||(BILL.test(L)&&amt&&!/^\s*(?:pay|paid|call|cancel)\b/i.test(L)))&&(amt||/\b(?:every|a|per|each) (?:month|year|week)\b|\bmonthly\b|\byearly\b|\bannual(?:ly)?\b/i.test(L))&&!/\bcancel/i.test(L)){
+   const freq=/\b(?:a|per|every|each) year\b|\byearly\b|\bannual(?:ly)?\b/i.test(L)?'yearly':/\b(?:a|per|every|each) week\b|\bweekly\b/i.test(L)?'weekly':'monthly';
+   const g=grabDate(raw2.replace(/\b(?:due|on|by)\s+the\s+(\d)/i,'on the $1'),nw),nm=(L.match(SUBN)||L.match(BILL)||[])[0];
+   const name=nm?nm.replace(/(^|\s)\S/g,c=>c.toUpperCase()).replace(/^Icloud/,'iCloud').replace(/^Chatgpt/,'ChatGPT').replace(/^Youtube/,'YouTube').replace(/^Hbo/,'HBO'):tidy(g.s.replace(/\b(?:subscriptions?|membership|is|it'?s|costs?|for|every|a|per|each|month|monthly|year|yearly|annual|annually|week|weekly|charges?|comes out|renews?|on|the|my|our|add|new|due)\b/gi,' ').replace(FILL,' '));
+   if(name)return{k:'sub',txt:name,amt:amt||0,freq,sd:g.d||today(),p:whoM}}}
+ const dailyRe=/\b(?:every ?day|daily|each day|every (?:morning|night|evening|afternoon)|each (?:morning|night|evening))\b/gi,daily=dailyRe.test(L),rp=/\b(?:every|each) (?:morning)\b|\bmorning routine\b/i.test(L)?'morning':/\b(?:every|each) (?:night|evening)\b|\bnight(?:ly)? routine\b|\bbefore bed\b.*\bevery\b|\bevery\b.*\bbefore bed\b/i.test(L)?'night':null;
  if(!daily&&!/\b(?:coffee|tea|wine|beer|soda|juice|milk|smoothie|lemonade)\b/.test(L)&&(m=L.match(/\b(?:drank|had|drink|drinking|finished)\s+(?:like\s+|about\s+|around\s+|maybe\s+)?(\d+|an?|one|two|three|four|five|six|seven|eight)\s+(?:glass|glasses|cups?|bottles?|waters)\b(?:\s+of\s+water)?/)||L.match(/\b(\d+|one|two|three|four|five|six|seven|eight)\s+(?:glass|glasses|cups?|bottles?)\s+of\s+water\b/))&&(/water/.test(L)||/glass/.test(L)))return{k:'water',n:NUMW[m[1]]||+m[1]};
  let s0=raw,mood=null;
  if(m=L.match(/\b(?:i'?m|im|i am|feeling|feel|my mood is|mood is|mood)\s+(?:in\s+an?\s+|doing\s+|feeling\s+)?(?:so\s+|really\s+|pretty\s+|kinda\s+|kind of\s+|a bit\s+|super\s+|very\s+|a little\s+)?(low|sad|down|bad|tired|exhausted|stressed|meh|ok|okay|fine|alright|good|happy|great|amazing|awesome|fantastic|excited)\b(?:\s+mood)?(?!\s+(?:to|at|with)\b)/)){
@@ -815,7 +989,7 @@ function classify(raw,q,nw,mh){raw=raw.trim();if(!raw)return null;const L=raw.to
  /* one-off or every-day item for me */
  const txt=tidy(s.replace(FILL,' ').replace(/\b(?:we|we'?re|we should)\s+(?:do\s+(?:a|an|the)\s+)?/gi,' '));if(!txt)return null;
  const frag=!daily&&!tx&&txt.split(/\s+/).length<=3&&!VERBS.test(txt)&&!/^\S+\s+(?:the|a|an|my|her|his|our|their|some|out|up|off|down|in)\b/i.test(txt);
- return daily?{k:'routine',txt,t}:{k:'todo',txt,d:d||today(),t,frag,dx,tx,wk}}
+ return daily?{k:'routine',txt,t,part:rp}:{k:'todo',txt,d:d||today(),t,frag,dx,tx,wk}}
 let ASKO={},ASKR=[];
 const KINDS=['todo','plan','meal','groc','note'];
 /* "Picking up the rental car" -> "Pick up the rental car" (only for the first word, and not for activities like "Hunting") */
@@ -823,18 +997,20 @@ const KEEPING=/^(?:wedding|meeting|morning|evening|nothing|building|clothing|pai
 const EBASE=new Set('make take bake drive have give leave move decorate change prepare come arrive skate hike ride write use date shave dance serve bike race celebrate donate trade share hire file schedule organize exercise practice notarize wipe dine close smoke tune state replace trace raise erase price quote vote type wave rake mince slice dice grate glaze save pave graze update create return-'.split(' '));
 function ger(t){const m=t.match(/^([A-Za-z]+ing)\b(\s+.+)$/);if(!m||KEEPING.test(m[1]))return t;const w=m[1].toLowerCase(),st=w.slice(0,-3);let b;
  if(EBASE.has(st+'e'))b=st+'e';else if(/([bdgmnprt])\1$/.test(st)&&!/(?:ll|ss|zz)$/.test(st))b=st.slice(0,-1);else b=st;if(b.length<2)return t;return capf(b)+m[2]}
-const RELR=new RegExp(`\\b(?:the\\s+)?(day after(?!\\s+(?:tomorrow|christmas|thanksgiving|new year))(?:\\s+that)?|next day|following day|night before|day before(?:\\s+that)?|night after)\\b|\\bthe\\s+((?:${WKR}) after(?!\\s+(?:work|school|dinner|lunch|church|class|practice))(?:\\s+that)?)\\b`,'i');
+const RELR=new RegExp(`\\b(?:the\\s+)?(day after(?!\\s+(?:tomorrow|christmas|thanksgiving|new year))(?:\\s+that)?|next day|following day|night before(?!\\s+(?:bed|sleep))|day before(?:\\s+that)?|night after)\\b|\\bthe\\s+((?:${WKR}) after(?!\\s+(?:work|school|dinner|lunch|church|class|practice))(?:\\s+that)?)\\b`,'i');
 function interpret(text){const out=[],seen={},cont={},CL=clauses(text);
- for(let ci=0;ci<CL.length;ci++){const{c:c0,si,q,nw,mh,cause}=CL[ci];
+ for(let ci=0;ci<CL.length;ci++){const{c:c0,si,q,nw,mh,cause,rt}=CL[ci];
   if(!seen[si]){seen[si]=1;cont[si]=/^\s*(?:then|after that|afterwards|after|and then|and|also|plus|oh and|later)\b/i.test(c0)}
   /* several days for one thing: "monday and wednesday gym" */
-  let c=c0,extra=[],rel=0;const gg=gSpans(c0).find(x=>x.parts.length>1);
+  let c=c0,extra=[],rel=0;const gg=/\bpaid\b|\bpay ?days?\b|\bpaychecks?\b/i.test(c0)?null:gSpans(c0).find(x=>x.parts.length>1);
   if(gg){extra=gg.parts.slice(1).map(x=>grabDate(c0.slice(x.i,x.j).replace(/[\u0002\u0003]/g,' ').replace(/^\s*(?:and\s+|on\s+)*(?:the\s+)?(\d)/i,'the $1'),nw).d).filter(Boolean);{let prev=grabDate(c0.slice(gg.parts[0].i,gg.parts[0].j),nw).d;extra=extra.map(d=>{if(prev&&d<prev&&(pd(prev)-pd(d))<7*864e5)d=dk(addD(pd(d),7));prev=d;return d})}const f=gg.parts[0];c=c0.slice(0,gg.i)+c0.slice(f.i,f.j)+c0.slice(gg.j)}
   c=c.replace(/\u0002/g,',').replace(/\u0003/g,'and');
   /* "the day after", "the night before": counted from the day said before it */
   const rm=c.match(RELR);if(rm){if(!dSpans(c.replace(rm[0],' ')).length)rel=rm[2]?7:/before/i.test(rm[1])?-1:1;c=c.replace(rm[0],' ')}
   const sp=dSpans(c),dlead=sp.length?LEADF.test(c.slice(0,sp[0].i)):false;
+  if(rt){c=c.replace(/\b(?:(?:please\s+)?add\s+)?(?:(?:to|into|in)\s+)?(?:my|our|the)?\s*(?:morning|night|nightly|evening|bedtime) routine(?:\s+(?:is|are|will be|should be|includes?|has))?\s*:?/i,' ').replace(/\b(?:to|into|in)\s+(?:my\s+)?$/i,' ').replace(/^\s*(?:add|put)\s+/i,'');if(!tidy(c.replace(FILL,' ')))continue}
   let r=classify(c,q,nw,mh);
+  if(rt&&r&&['todo','plan','routine'].includes(r.k)&&r.txt&&!r.dx){r={k:'routine',txt:ger(tidy(r.txt.replace(FILL,' '))),t:r.t||null,part:rt}}
   if(!r){const g=grabDate(c,nw),tt=grabTime(g.s,c.toLowerCase());if((g.d||tt.t)&&!tidy(tt.s.replace(FILL,' ').replace(/[:,]/g,' '))){
     /* "doctor 12/21 at 10:30 and 12/22 at 2": the same thing again */
     const pv=[...out].reverse().find(x=>x.si==si&&['todo','plan','meal'].includes(x.k)),lastCl=!CL[ci+1]||CL[ci+1].si!=si;
@@ -853,13 +1029,13 @@ function interpret(text){const out=[],seen={},cont={},CL=clauses(text);
   if(cause=='cause'&&r.k=='todo'&&!r.tx&&!VERBS.test(r.txt.split(/\s+/)[0])){if(r.dx)out.push({k:'hdr',ds:[r.d],si});continue}
   if(cause=='after'&&r.k=='todo'&&!r.tx&&!VERBS.test(r.txt.split(/\s+/)[0]))continue;
   /* "every day stretch and read before bed" */
-  if(r.k=='todo'&&!r.dx&&p&&p.k=='routine'&&p.si==si&&!cause){out.push({k:'routine',txt:r.txt,t:r.t,si,src:c0});continue}
+  if(r.k=='todo'&&!r.dx&&p&&p.k=='routine'&&p.si==si&&!cause){out.push({k:'routine',txt:r.txt,t:r.t,part:p.part,si,src:c0});continue}
   if(extra.length&&['todo','plan','meal'].includes(r.k)){out.push(r);extra.forEach((d,i)=>out.push({...r,d,dx:true,src:c0+'@'+i}));continue}
   if(r.k=='groc'){const L2=r.list||[r.txt];L2.forEach((x,i)=>out.push({k:'groc',txt:x,si,src:c+'#'+i,dx:r.dx}));continue}
   if(r.k=='todo'&&!r.tx&&!VERBS.test(r.txt)){const fl=splitGroc(r.txt);if(fl&&(fl.length>1||(p&&p.k=='groc'&&p.si==si))){fl.forEach((x,i)=>out.push({k:'groc',txt:x,si,src:c+'#'+i}));continue}}
   if(r.k=='todo'&&p&&p.k=='meal'&&p.si==si&&r.txt.split(/\s+/).length<=3&&!VERBS.test(r.txt)&&(r.dx&&r.d!=p.d)){out.push({k:'meal',txt:r.txt,d:r.d,dx:true,wk:r.wk,si,src:c});continue}
   if(r.frag&&p&&p.si==si&&p.k=='groc'&&!r.dx){out.push({k:'groc',txt:r.txt,si,src:c});continue}
-  if(r.frag&&p&&p.si==si&&!(r.dx&&p.dx&&r.d!=p.d)&&p.txt&&p.k!='note'&&p.k!='groc'&&p.k!='meal'&&!(r.dx&&r.dlead)){(p.more=p.more||[]).push(r.txt.toLowerCase());if(r.dx&&!p.dx){p.d=r.d;p.dx=true}continue}
+  if(r.frag&&p&&p.si==si&&!(r.dx&&p.dx&&r.d!=p.d)&&p.txt&&p.k!='note'&&p.k!='groc'&&p.k!='meal'&&p.k!='sub'&&p.k!='pay'&&!(r.dx&&r.dlead)){(p.more=p.more||[]).push(r.txt.toLowerCase());if(r.dx&&!p.dx){p.d=r.d;p.dx=true}continue}
   delete r.frag;out.push(r)}
  out.forEach(r=>{if(r.more){const a=[r.txt,...r.more];r.txt=a.length==2?a.join(' and '):a.slice(0,-1).join(', ')+' and '+a[a.length-1];delete r.more}});
  /* days: a thing with no day takes the day said just before it ("monday dentist and gym");
@@ -881,9 +1057,9 @@ function interpret(text){const out=[],seen={},cont={},CL=clauses(text);
   /* names after "with" get a capital: "Dinner with Tom and Sara" */
   if(r.txt&&r.k=='plan')r.txt=r.txt.replace(/\bwith ([a-z]+)(?: and ([a-z]+))?\b/g,(m,a,b)=>'with '+(COMMONW.test(a)?a:capf(a))+(b?' and '+(COMMONW.test(b)?b:capf(b)):''))});
  return fin.filter(r=>r.k=='heart'||r.k=='water'||r.k=='mood'||r.txt)}
-const KCOL={todo:'#3d5ce0',routine:'#3d5ce0',plan:'#6a46e6',meal:'#b45309',groc:'#2f7a52',note:'#c8336a',water:'#1f6fae',mood:'#8a6508',heart:'#c8336a'};
+const KCOL={pay:'#2f7a52',sub:'#c8336a',todo:'#3d5ce0',routine:'#3d5ce0',plan:'#6a46e6',meal:'#b45309',groc:'#2f7a52',note:'#c8336a',water:'#1f6fae',mood:'#8a6508',heart:'#c8336a'};
 function kLabel(r){const when=(r.d?rel(r.d):'')+(r.t?' \u00b7 '+fmtT(r.t):'');
- return{todo:['Your day',when+(r.priv?' \u00b7 hidden from '+NM(THEM()):'')],routine:['Every day',r.t?fmtT(r.t):'Your daily list'],plan:['Plans',when+' \u00b7 '+(r.who=='both'?'Both of you':r.who==ME?'You':NM(r.who))],meal:['Dinner',when],groc:['Groceries',''],note:['Note to '+NM(THEM()),''],water:['Water','+'+r.n+' glass'+(r.n==1?'':'es')+' today'],mood:['Mood','Feeling '+(r.v||'').toLowerCase()+' today'],heart:['Heart','Send '+NM(THEM())+' a heart']}[r.k]}
+ return{pay:['Payday',(PAYF.find(x=>x[0]==r.freq)||['',''])[1]+(r.pd?' \u00b7 next '+fmtDay(r.pd).replace(/^\w+, /,''):r.d1?` \u00b7 the ${ord(r.d1)} and ${ord(r.d2)}`:'')+(r.amt?' \u00b7 '+money$(r.amt):'')+(r.p!=ME?' \u00b7 '+NM(r.p):'')],sub:['Subscription',money$(r.amt)+' '+r.freq+(r.sd?' \u00b7 '+fmtDay(r.sd).replace(/^\w+, /,''):'')+(r.p!=ME?' \u00b7 '+NM(r.p):'')],todo:['Your day',when+(r.priv?' \u00b7 hidden from '+NM(THEM()):'')],routine:r.part?[r.part=='morning'?'Morning routine':'Night routine','Every '+(r.part=='morning'?'morning':'night')]:['Every day',r.t?fmtT(r.t):'Your daily list'],plan:['Plans',when+' \u00b7 '+(r.who=='both'?'Both of you':r.who==ME?'You':NM(r.who))],meal:['Dinner',when],groc:['Groceries',''],note:['Note to '+NM(THEM()),''],water:['Water','+'+r.n+' glass'+(r.n==1?'':'es')+' today'],mood:['Mood','Feeling '+(r.v||'').toLowerCase()+' today'],heart:['Heart','Send '+NM(THEM())+' a heart']}[r.k]}
 let OFF=new Set();
 function askPrev(){const box=$('askPrev');if(!box)return;const v=$('askIn').value;ASKR=interpret(v);ASKR.forEach((r,i)=>{r.off=OFF.has(i+'|'+r.src)});const go=$('askGo');
  if(!v.trim()){box.innerHTML=`<p class="lb" style="margin-top:16px">Try something like</p><div class="chips">${['Monday dentist at 9, Wednesday date night at 7','Tacos Monday, pasta Tuesday','We need eggs, milk and bread','Gym Mon, Wed and Fri at 6am',`Tell ${NM(THEM())} good morning`,'I drank 2 glasses of water'].map(x=>`<button class="chip" data-act="askex" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;go.disabled=true;go.textContent='Add';return}
@@ -913,7 +1089,9 @@ function setToday(patch){const t=today();W(`days/${ME}_${t}`,{...patch,d:t});D.t
 function applyR(r){const now=Date.now();
  switch(r.k){
  case'todo':{const id=uid(6),v={txt:r.txt,t:r.t||'',at:now,...(r.priv?{priv:true}:{})};W(`days/${ME}_${r.d}`,{extra:{[id]:v},d:r.d});if(r.d==sel)D.day[ME]={...D.day[ME],extra:{...((D.day[ME]||{}).extra||{}),[id]:v}};return()=>W(`days/${ME}_${r.d}`,{extra:{[id]:null}})}
- case'routine':{const items=myItems(),it={id:uid(6),t:r.t||'',txt:r.txt};let i=items.length;if(it.t){const j=items.findIndex(x=>x.t&&x.t>it.t);if(j>-1)i=j}items.splice(i,0,it);saveItems(items);return()=>saveItems(myItems().filter(x=>x.id!=it.id))}
+ case'pay':{const old=mDoc(r.p).pay||null;saveMoney(r.p,{pay:{freq:r.freq,d:r.pd,d1:r.d1,d2:r.d2,amt:r.amt||(old&&old.amt)||null}});return()=>saveMoney(r.p,{pay:old})}
+ case'sub':{const it={id:uid(6),name:r.txt,amt:r.amt,freq:r.freq,d:r.sd};saveMoney(r.p,{subs:[...(mDoc(r.p).subs||[]),it]});return()=>saveMoney(r.p,{subs:(mDoc(r.p).subs||[]).filter(x=>x.id!=it.id)})}
+ case'routine':{if(r.part){const it={id:uid(6),txt:r.txt};saveRoutine(r.part,[...rItems(ME,r.part),it]);return()=>saveRoutine(r.part,rItems(ME,r.part).filter(x=>x.id!=it.id))}const items=myItems(),it={id:uid(6),t:r.t||'',txt:r.txt};let i=items.length;if(it.t){const j=items.findIndex(x=>x.t&&x.t>it.t);if(j>-1)i=j}items.splice(i,0,it);saveItems(items);return()=>saveItems(myItems().filter(x=>x.id!=it.id))}
  case'plan':{const id=uid(),p={txt:r.txt,d:r.d,t:r.t||'',who:r.who||'both',by:ME,at:now};D.plans=[...D.plans,{id,...p}];W('plans/'+id,p);const a=log(`added a plan: ${r.txt} (${rel(r.d)}${r.t?' at '+fmtT(r.t):''})`,'plan');return()=>{DB.del(SP+'/plans/'+id);unact(a)}}
  case'meal':{const old=(D.meals[r.d]||{}).dinner||'';D.meals[r.d]={dinner:r.txt,by:ME};W('meals/'+r.d,{dinner:r.txt,by:ME,at:now});const a=log(`planned dinner for ${rel(r.d)}: ${r.txt}`,'meal','meal_'+r.d);return()=>{W('meals/'+r.d,{dinner:old,by:ME,at:Date.now()});unact(a)}}
  case'groc':{const id=uid(),g={txt:r.txt,done:false,by:ME,at:now};D.groc=[...D.groc,{id,...g}];W('groc/'+id,g);const a=log(`added ${r.txt} to groceries`,'groc');return()=>{DB.del(SP+'/groc/'+id);unact(a)}}
@@ -921,9 +1099,9 @@ function applyR(r){const now=Date.now();
  case'water':{const cur=todayDoc().water||0,goal=(D.me[ME]&&D.me[ME].goal)||8,v=Math.min(goal,cur+r.n);setToday({water:v});return()=>setToday({water:cur})}
  case'mood':{const old=todayDoc().mood||'';setToday({mood:r.v});const a=log(`is feeling ${r.v.toLowerCase()}`,'mood','mood_'+today());return()=>{setToday({mood:old});if(!old)unact(a)}}
  case'heart':{const a=log('sent you a heart','heart');return()=>unact(a)}}}
-const DEST={todo:'your day',routine:'your daily list',plan:'Plans',meal:'Dinners',groc:'Groceries',note:'Notes',water:'Water',mood:'Mood',heart:'a heart'};
+const DEST={pay:'Money',sub:'Money',todo:'your day',routine:'your routines',plan:'Plans',meal:'Dinners',groc:'Groceries',note:'Notes',water:'Water',mood:'Mood',heart:'a heart'};
 async function askCommit(btn){const items=ASKR.filter(r=>!r.off);if(!items.length)return;if(rec)try{rec.stop()}catch(e){}await progress(btn);
- const undos=items.map(applyR).filter(Boolean),places=[...new Set(items.map(r=>DEST[r.k]))];
+ const undos=items.map(applyR).filter(Boolean),places=[...new Set(items.map(r=>r.k=='routine'&&!r.part?'your daily list':DEST[r.k]))];
  closeAsk();R();toast(`Added to ${places.length==1?places[0]:places.slice(0,-1).join(', ')+' and '+places[places.length-1]}`,{undo:()=>{undos.forEach(u=>u());R()},done:'Undone'})}
 async function delExtra(id,el,slid){const v=((D.day[ME]||{}).extra||{})[id];if(!v)return;await collapse(el,slid);const ex={...((D.day[ME]||{}).extra||{})};ex[id]=null;D.day[ME]={...D.day[ME],extra:ex};W(`days/${ME}_${sel}`,{extra:{[id]:null}});R();
  const d=sel;toast(`Removed \u201c${v.txt}\u201d`,{undo:()=>W(`days/${ME}_${d}`,{extra:{[id]:v}})})}
@@ -931,6 +1109,7 @@ if(MOCK)window.__op={interpret,classify,clauses,splitGroc};
 
 /* ---------- live data ---------- */
 let unsubDay=[],heartSeen=0,unsubT=null,todayKey='';
+let cleanSub=[],cleanKeys='';function subClean(){const ks=CSECT.map(([s])=>cPer(s).k).join();if(ks==cleanKeys)return;cleanKeys=ks;cleanSub.forEach(f=>f&&f());D.cdone={};cleanSub=CSECT.map(([s])=>DB.onDoc(`${SP}/cleandone/${cPer(s).k}`,d=>{D.cdone[s]=d||{};R()}))}
 function subToday(){if(!ME)return;const k=ME+'_'+today();if(k==todayKey)return;todayKey=k;unsubT&&unsubT();D.today={};unsubT=DB.onDoc(`${SP}/days/${k}`,d=>{D.today=d||{}})}
 function subDays(){unsubDay.forEach(f=>f&&f());D.day={a:{},b:{}};unsubDay=['a','b'].map(p=>DB.onDoc(`${SP}/days/${p}_${sel}`,d=>{D.day[p]=d||{};R()}))}
 function start(){SP='spaces/'+SID;ME=LS.get('op-me-'+SID);heartSeen=+LS.get('op-heart-'+SID)||Date.now();LS.set('op-heart-'+SID,heartSeen);first=true;
@@ -939,6 +1118,9 @@ function start(){SP='spaces/'+SID;ME=LS.get('op-me-'+SID);heartSeen=+LS.get('op-
  subDays();subToday();monKey='';
  DB.onCol(SP+'/plans',r=>{D.plans=r;R()});
  DB.onCol(SP+'/groc',r=>{D.groc=r;R()});
+ DB.onDoc(SP+'/clean/list',(d,cache)=>{D.clean=d;if(!d&&!cache&&ME){saveClean(seedClean())}R()});subClean();
+ ['a','b'].forEach(p=>DB.onDoc(`${SP}/money/${p}`,d=>{D.money[p]=d;R()}));
+ DB.onCol(SP+'/spend',r=>{D.spend=Object.fromEntries(r.map(x=>{const{id,...v}=x;return[id,v]}));R()});
  DB.onCol(SP+'/meals',r=>{D.meals=Object.fromEntries(r.map(x=>[x.id,x]));R()});
  DB.onCol(SP+'/notes',r=>{D.notes=r;R()},{order:'at',limit:20});
  DB.onCol(SP+'/acts',r=>{D.acts=r;const h=ME&&r.find(a=>a.kind=='heart'&&a.by&&a.by!=ME&&a.at>heartSeen);if(h){heartSeen=h.at;LS.set('op-heart-'+SID,h.at);bigHeart(NM(h.by))}R()},{order:'at',limit:25});
