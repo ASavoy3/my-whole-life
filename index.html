@@ -624,124 +624,269 @@ const NUMW={a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nin
 const WDA={mon:0,monday:0,tue:1,tues:1,tuesday:1,wed:2,weds:2,wednesday:2,thu:3,thur:3,thurs:3,thursday:3,fri:4,friday:4,sat:5,saturday:5,sun:6,sunday:6};
 const MONS={jan:0,january:0,feb:1,february:1,mar:2,march:2,apr:3,april:3,may:4,jun:5,june:5,jul:6,july:6,aug:7,august:7,sep:8,sept:8,september:8,oct:9,october:9,nov:10,november:10,dec:11,december:11};
 const STORES='walmart|target|costco|kroger|h-?e-?b|publix|aldi|trader joe\'?s|whole foods|safeway|wegmans|sam\'?s(?: club)?|the store|the grocery store|grocery store';
-const VERBS=/\b(?:call|text|email|pay|clean|wash|finish|go|do|make|book|cancel|schedule|study|read|walk|run|gym|work|meet|send|pick|drop|take|bring|fix|start|write|order|return|mail|water|feed|vacuum|cook|shower|laundry|dishes|homework|appointment|dentist|doctor|workout|practice|class|meeting|haircut|visit|see|watch|play|change|renew|file|sign|submit|get|buy|grab|wrap|decorate|bake)\b/i;
+const VERBS=/\b(?:mow|rake|paint|hang|shovel|sweep|mop|dust|organize|replace|install|assemble|move|pack|unpack|ship|print|scan|charge|plant|trim|iron|fold|sew|cut|groom|bathe|empty|load|unload|refill|restock|declutter|sort|recycle|deliver|mail|post|check|review|prep|prepare|plan|update|lock|repair|inspect|test|feed|vacuum|dust|hang|frame|mount|stain|seal|caulk|clean|call|text|email|pay|clean|wash|finish|go|do|make|book|cancel|schedule|study|read|walk|run|gym|work|meet|send|pick|drop|take|bring|fix|start|write|order|return|mail|water|feed|vacuum|cook|shower|laundry|dishes|homework|appointment|dentist|doctor|workout|practice|class|meeting|haircut|visit|see|watch|play|change|renew|file|sign|submit|get|buy|grab|wrap|decorate|bake)\b/i;
 /* common groceries and household items, so spoken lists like "eggs milk and bread" split into items */
-const GV=new Set(('eggs egg milk bread cheese butter coffee tea sugar flour rice pasta spaghetti noodles cereal oatmeal oats yogurt cream creamer chicken beef pork bacon sausage ham turkey steak fish salmon shrimp tuna apples apple bananas banana oranges grapes strawberries blueberries raspberries berries lemons lemon limes lime avocados avocado tomatoes tomato potatoes onions onion garlic lettuce spinach carrots broccoli peppers cucumbers cucumber celery corn beans salsa chips crackers cookies snacks popcorn nuts almonds jelly jam honey syrup ketchup mustard mayo mayonnaise ranch dressing oil vinegar salt pepper spices juice soda water wine beer pizza tortillas buns bagels muffins granola napkins soap shampoo conditioner toothpaste deodorant razors tissues batteries foil sponges litter diapers wipes vitamins medicine ibuprofen tylenol advil gum candy chocolate flowers hummus guacamole pickles soup broth sauce marinara lunchmeat cheddar mozzarella parmesan pancakes waffles bagel donuts croissants ice').split(' '));
-const GP2=['peanut butter','paper towels','toilet paper','trash bags','garbage bags','dish soap','laundry detergent','dishwasher pods','hand soap','light bulbs','aluminum foil','plastic wrap','ziploc bags','dog food','cat food','dog treats','cat litter','coffee filters','k cups','almond milk','oat milk','sour cream','cream cheese','half and half','mac and cheese','chips and salsa','lunch meat','deli meat','hot dogs','ground beef','chicken breast','chicken broth','pasta sauce','orange juice','apple juice','ice cream','frozen pizza','olive oil','protein bars','sparkling water','green beans','bell peppers','sweet potatoes','string cheese','tortilla chips','baby wipes','paper plates','body wash','cotton balls','q tips','hot sauce','bbq sauce','soy sauce','brown sugar','baking soda','baking powder','maple syrup','whipped cream','heavy cream','coffee creamer','energy drinks','bottled water'];
+const GV=new Set(('eggs egg milk bread cheese butter coffee tea sugar flour rice pasta spaghetti noodles cereal oatmeal oats yogurt cream creamer chicken beef pork bacon sausage ham turkey steak fish salmon shrimp tuna apples apple bananas banana oranges grapes strawberries blueberries raspberries berries lemons lemon limes lime avocados avocado tomatoes tomato potatoes onions onion garlic lettuce spinach carrots broccoli peppers cucumbers cucumber celery corn beans salsa chips crackers cookies snacks popcorn nuts almonds jelly jam honey syrup ketchup mustard mayo mayonnaise ranch dressing oil vinegar salt pepper spices juice soda water wine beer pizza tortillas buns bagels muffins granola napkins soap shampoo conditioner toothpaste deodorant razors tissues batteries foil sponges litter diapers wipes vitamins medicine ibuprofen tylenol advil gum candy chocolate flowers hummus guacamole pickles soup broth sauce marinara lunchmeat cheddar mozzarella parmesan pancakes waffles bagel donuts croissants ice tape rolls vanilla marshmallows pepperoni charcoal gatorade cocoa sprinkles candles stamps envelopes lightbulbs ham cinnamon nutmeg yeast frosting icing sugar ribbon').split(' '));
+const GP2=['peanut butter','paper towels','toilet paper','trash bags','garbage bags','dish soap','laundry detergent','dishwasher pods','hand soap','light bulbs','aluminum foil','plastic wrap','ziploc bags','dog food','cat food','dog treats','cat litter','coffee filters','k cups','almond milk','oat milk','sour cream','cream cheese','half and half','mac and cheese','chips and salsa','lunch meat','deli meat','hot dogs','ground beef','chicken breast','chicken broth','pasta sauce','orange juice','apple juice','ice cream','frozen pizza','olive oil','protein bars','sparkling water','green beans','bell peppers','sweet potatoes','string cheese','tortilla chips','baby wipes','paper plates','body wash','cotton balls','q tips','hot sauce','bbq sauce','soy sauce','brown sugar','baking soda','baking powder','maple syrup','whipped cream','heavy cream','coffee creamer','energy drinks','bottled water','wrapping paper','hot cocoa','hot chocolate','steak seasoning','gift bags','tissue paper','gift wrap','dinner rolls','cookie dough','powdered sugar','chocolate chips','oat milk','printer paper','scotch tape','packing tape','dish detergent','paper cups','plastic forks','tortilla chips','sour cream','gift cards','gift card'];
 const GSTRIP=/\b(?:some|more|a few|a couple(?: of)?|a|an|the|of|bag of|bags of|box of|boxes of|gallon of|gallons of|dozen|loaf of|carton of|pack of|packs of|bottle of|bottles of|can of|cans of|bunch of|pound of|pounds of|lbs? of|jar of|\d+)\b/gi;
 function splitGroc(text){const w=text.toLowerCase().replace(/[^a-z' ]/g,' ').replace(GSTRIP,' ').trim().split(/\s+/).filter(x=>x&&x!='and');if(!w.length)return null;const out=[];
  for(let i=0;i<w.length;){let hit=0;for(const n of[3,2]){const ph=w.slice(i,i+n).join(' ');if(w.length-i>=n&&GP2.includes(ph)){out.push(ph);i+=n;hit=1;break}}if(hit)continue;if(GV.has(w[i])){out.push(w[i]);i++;continue}return null}
  return out.length?out.map(capf):null}
-function grabDate(s){const now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());let d=null;
- const rx=(re,fn,keepAtStart)=>{if(d)return;const m=s.match(re);if(m){d=fn(m);if(!(keepAtStart&&m.index<=1&&!/^\s*(?:on|for|by|until|this|before|after)\b/i.test(m[0])))s=s.replace(m[0],' ')}};
+const WKR='monday|mon|tuesday|tues|tue|wednesday|weds|wed|thursday|thurs|thur|thu|friday|fri|saturday|sat|sunday|sun',MONR='january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept|sep|oct|nov|dec',HOLR="christmas eve|christmas day|christmas morning|new year'?s eve|new year'?s day|valentine'?s day|halloween|thanksgiving|(?:the\\s+)?(?:fourth|4th) of july";
+const NOTORD=/^\s*(?:birthday|bday|anniversary|grade|floor|street|st|ave|avenue|place|time|century|row|percent|period|inning|round|gen|interview|date|annual)\b/i;
+/* is a weekday word really a day? "we sat down", "in the sun", "sun's out" are not */
+const okWk=(txt,i,w)=>{if(!/^(?:sat|sun|wed)$/i.test(w))return true;if(/^'s\b/i.test(txt.slice(i+w.length)))return false;const b=txt.slice(0,i).toLowerCase().trim().split(/\s+/).pop()||'';return!/^(?:we|i|they|you|he|she|it|the|in|to|a|of|got|get)$/.test(b)};
+const DSPAN=new RegExp(`\\b(?:(?:this\\s+)?(?:on|for|by|until|til|this|next|coming)\\s+)?(?:(?:the\\s+)?day (?:after|before) (?:tomorrow|christmas|thanksgiving|new year'?s(?: day)?)|(?:tomorrow|tmrw|tmr|tmw)(?:\\s+(?:morning|afternoon|evening|night))?|today|tonight|this (?:morning|afternoon|evening)|in (?:\\d+|an?|one|two|three|four|five|six|seven) (?:days?|weeks?)|(?:${MONR})\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?|\\d{1,2}\\/\\d{1,2}(?:\\/\\d{2,4})?|${HOLR}|(?:${WKR})(?:\\s+(?:morning|afternoon|evening|night))?|(?:the\\s+)?\\d{1,2}(?:st|nd|rd|th)|weekend|week(?:\\s+(?:${WKR}))?)\\b`,'gi');
+const WKONLY=new RegExp(`^(?:(?:this\\s+)?(?:on|this|next|coming)\\s+)?(?:${WKR})$`,'i'),SPECIFIC=new RegExp(`^\\s*,?\\s*(?:the\\s+)?(?:\\d{1,2}(?:st|nd|rd|th)|\\d{1,2}\\/\\d{1,2}|(?:${MONR})\\.?\\s+\\d)`,'i');
+/* where the dates are in a piece of text ("wednesday the 23rd" counts as one) */
+function dSpans(txt){const out=[];let m;DSPAN.lastIndex=0;while(m=DSPAN.exec(txt)){const w=m[0].replace(/^(?:this\s+)?(?:on|for|by|until|til|this|next|coming)\s+/i,'').split(/\s+/)[0];
+  const skip=()=>{DSPAN.lastIndex=m.index+1};
+  if(/^(?:week|weekend)$/i.test(w)&&!/^(?:this|next|coming)\b|weekend/i.test(m[0])){skip();continue}
+  if(/^week$/i.test(w)&&/^this\s+week$/i.test(m[0])){skip();continue}
+  if(/^(?:the\s+)?\d{1,2}(?:st|nd|rd|th)$/i.test(m[0].replace(/^(?:on|for|by|until|til)\s+/i,''))&&NOTORD.test(txt.slice(m.index+m[0].length))){skip();continue}
+  const wi=m.index+m[0].search(new RegExp('\\b'+w+'\\b','i'));if(!okWk(txt,wi,w)){skip();continue}
+  if(/\bthe\s*$/i.test(txt.slice(0,m.index))&&new RegExp(`^(?:${WKR})$`,'i').test(m[0])&&/^\s+(?:after|before)\b/i.test(txt.slice(m.index+m[0].length))){skip();continue}
+  const p=out[out.length-1];if(p&&WKONLY.test(txt.slice(p.i,p.j).trim())&&/^\s*,?\s*$/.test(txt.slice(p.j,m.index))&&SPECIFIC.test(txt.slice(p.j))){p.j=m.index+m[0].length;continue}
+  out.push({i:m.index,j:m.index+m[0].length})}return out}
+const EVN=/^\s*(?:at|with|in|party|dinner|brunch|lunch|breakfast|service|mass|celebration|parade|market|show|concert|eve|program|play|pageant|movie|special|light|lights|cookies?|shopping|gifts?|presents?|tree|card|cards)\b/i;
+function grabDate(s,nw){const now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());let d=null,wk=false;
+ /* "wednesday the 23rd" / "wed 12/23": the exact date wins */
+ s=s.replace(new RegExp(`\\b(?:on\\s+)?(?:${WKR})\\.?\\s*,?\\s+(?=(?:the\\s+)?\\d{1,2}(?:st|nd|rd|th)\\b|\\d{1,2}\\/\\d{1,2}\\b|(?:${MONR})\\.?\\s+\\d)`,'i'),'on ');
+ const rx=(re,fn,keepAtStart)=>{if(d)return;const m=s.match(re);if(m){d=fn(m);if(!(keepAtStart&&!/^\s*(?:on|for|by|until|this|before|after)\b/i.test(m[0])&&EVN.test(s.slice(m.index+m[0].length))&&!/^\s*(?:at|with|in)\b/i.test(s.slice(m.index+m[0].length))||keepAtStart&&m.index<=1&&EVN.test(s.slice(m.index+m[0].length))))s=s.replace(m[0],' ')}};
  const fut=x=>{if(x<t0)x.setFullYear(x.getFullYear()+1);return x},Y=t0.getFullYear();
  rx(/\b(?:the\s+)?day after tomorrow\b/i,()=>addD(t0,2));
+ rx(/\b(?:on\s+)?(?:the\s+)?day (after|before) (christmas|thanksgiving|new year'?s(?: day)?)\b/i,m=>{const h=m[2].toLowerCase(),g=grabDate(/christmas/.test(h)?'on christmas':/new year/.test(h)?"new year's day":h).d;return g?addD(pd(g),/after/i.test(m[1])?1:-1):t0});
  rx(/\b(?:tomorrow|tmrw|tmr|tmw)(?:\s+(?:morning|afternoon|evening|night))?\b/i,()=>addD(t0,1));
  rx(/\b(?:today|tonight|this (?:morning|afternoon|evening))\b/i,()=>t0);
  rx(/\bin (\d+|an?|one|two|three|four|five|six|seven) (days?|weeks?)\b/i,m=>{const n=NUMW[m[1].toLowerCase()]||+m[1];return addD(t0,/week/i.test(m[2])?7*n:n)});
- rx(/\b(?:on\s+)?(?:the\s+)?(january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept|sep|oct|nov|dec)\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b/i,m=>fut(new Date(Y,MONS[m[1].toLowerCase()],+m[2])));
+ rx(new RegExp(`\\b(?:on\\s+)?(?:the\\s+)?(${MONR})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b`,'i'),m=>fut(new Date(Y,MONS[m[1].toLowerCase()],+m[2])));
  rx(/\b(?:on\s+)?(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/,m=>{let y=m[3]?+m[3]:Y;if(y<100)y+=2000;const x=new Date(y,+m[1]-1,+m[2]);return m[3]?x:fut(x)});
  rx(/\b(?:on\s+|for\s+|by\s+|until\s+|this\s+|before\s+|after\s+)?(christmas eve|christmas day|christmas morning|new year'?s eve|new year'?s day|valentine'?s day|halloween|thanksgiving|(?:the\s+)?(?:fourth|4th) of july)\b/i,m=>{const h=m[1].toLowerCase();if(h.startsWith('thanksgiving')){let x=new Date(Y,10,1);x=addD(x,(3-wd(x)+7)%7+21);if(x<t0){x=new Date(Y+1,10,1);x=addD(x,(3-wd(x)+7)%7+21)}return x}
   return fut(/eve/.test(h)&&/christmas/.test(h)?new Date(Y,11,24):/christmas/.test(h)?new Date(Y,11,25):/new year'?s eve/.test(h)?new Date(Y,11,31):/new year/.test(h)?new Date(Y,0,1):/valentine/.test(h)?new Date(Y,1,14):/halloween/.test(h)?new Date(Y,9,31):new Date(Y,6,4))},true);
  rx(/\b(?:on|for|by|until|before|after|this)\s+christmas\b/i,()=>fut(new Date(Y,11,25)));
- rx(/\b(?:on\s+)?(?:(next|this)\s+)?(monday|mon|tuesday|tues|tue|wednesday|weds|wed|thursday|thurs|thur|thu|friday|fri|saturday|sat|sunday|sun)\b(?:\s+(?:morning|afternoon|evening|night))?/i,m=>{const t=WDA[m[2].toLowerCase()],c=wd(t0);let diff=(t-c+7)%7;if(m[1]&&/next/i.test(m[1])&&(diff==0||t>c))diff+=7;return addD(t0,diff)});
+ rx(new RegExp(`\\b(?:on\\s+)?(?:next week[:,]?(?:\\s+on)?\\s+(${WKR})|(${WKR})\\s+(?:of\\s+)?next week)\\b`,'i'),m=>addD(mon(addD(t0,7)),WDA[(m[1]||m[2]).toLowerCase()]));
+ if(!d){const re=new RegExp(`\\b(?:on\\s+)?(?:(?:this\\s+)?(next|this|coming)\\s+)?(${WKR})\\b(?:\\s+(?:morning|afternoon|evening|night))?`,'gi');let m;while(m=re.exec(s)){const w=m[2];if(!okWk(s,m.index+m[0].search(new RegExp('\\b'+w+'\\b','i')),w))continue;const t=WDA[w.toLowerCase()],c=wd(t0);let diff=(t-c+7)%7;if(nw)d=addD(mon(addD(t0,7)),t);else{if(m[1]&&/next/i.test(m[1])&&(diff==0||t>c))diff+=7;d=addD(t0,diff);wk=!m[1]}s=s.replace(m[0],' ');break}}
  rx(/\b(?:on\s+)?the\s+(\d{1,2})(?:st|nd|rd|th)\b/i,m=>{let x=new Date(Y,t0.getMonth(),+m[1]);if(x<t0)x=new Date(Y,t0.getMonth()+1,+m[1]);return x});
- rx(/\b(?:this\s+|next\s+)?weekend\b/i,m=>{const c=wd(t0);let diff=c>=5?0:5-c;if(/next/i.test(m[0]))diff+=7;return addD(t0,diff)});
+ rx(/(?:^\s*|\bon\s+)(\d{1,2})(?:st|nd|rd|th)\b(?!\s+(?:birthday|bday|anniversary|grade|floor|street|st|ave|place|time))/i,m=>{let x=new Date(Y,t0.getMonth(),+m[1]);if(x<t0)x=new Date(Y,t0.getMonth()+1,+m[1]);return x});
+ rx(/\b(?:this\s+|next\s+|coming\s+)?weekend\b/i,m=>{const c=wd(t0);let diff=c>=5?0:5-c;if(/next/i.test(m[0]))diff+=7;return addD(t0,diff)});
  rx(/\bnext week\b/i,()=>mon(addD(t0,7)));
- if(d)s=s.replace(/\b(?:next|this) week\b/gi,' ');
- return{d:d?dk(d):null,s}}
-function grabTime(s,L){let t=null,m;const pm=/\b(tonight|evening|night|dinner|date|party|movie|movies|bar|drinks|concert|show|after work)\b/i.test(L),am=/\b(morning|breakfast|wake|wake up|am)\b/i.test(L);
- const set=(h,mi,ap)=>{h=+h;mi=+(mi||0);if(h>23||mi>59)return;if(ap){ap=ap.replace(/\./g,'').toLowerCase();if(ap[0]=='p'&&h<12)h+=12;if(ap[0]=='a'&&h==12)h=0}else if(h<12){if(pm)h+=12;else if(!am&&h<=6)h+=12}t=p2(h)+':'+p2(mi)};
+ if(d){s=s.replace(/\b(?:next|this) week\b[:,]?/gi,' ');
+  /* a second way of saying the same day ("thursday ... for christmas eve") is not part of the title */
+  dSpans(s).reverse().forEach(z=>{const tx=s.slice(z.i,z.j);if(/^(?:christmas|new year|valentine|halloween|thanksgiving)/i.test(tx)&&EVN.test(s.slice(z.j))&&(z.i<=1||!/^\s*(?:at|with|in)\b/i.test(s.slice(z.j))))return;if(/^(?:the\s+)?\d/i.test(tx)&&!/^(?:on|for|by)\s/i.test(tx)&&!/^the\s/i.test(tx))return;s=s.slice(0,z.i)+' '+s.slice(z.j)})}
+ return{d:d?dk(d):null,s,wk}}
+function grabTime(s,L){let t=null,m;const pm=/\b(tonight|evening|night|dinner|date|party|movie|movies|bar|drinks|concert|show|after work|club|trivia|bowling|game|hockey|karaoke|poker|recital|nutcracker|play)\b/i.test(L)||/\b(?:church|candlelight|worship) service\b/i.test(L),am=/\b(morning|breakfast|wake|wake up|am|brunch)\b/i.test(L),day=/\b(hike|hiking|run|running|gym|workout|yoga|coffee|church|mass|dentist|doctor|appointment|appt|meeting|class|farmers market|market|haircut|oil change|car|vet|groomer|errands?|bank|school|work|beach|zoo|aquarium|museum|park|parade)\b/i.test(L),weC=/\b(?:we|we'?re|we have|us|our|together|date)\b/i.test(L);
+ const set=(h,mi,ap)=>{h=+h;mi=+(mi||0);if(h>23||mi>59)return;if(ap){ap=ap.replace(/\./g,'').toLowerCase();if(ap[0]=='p'&&h<12)h+=12;if(ap[0]=='a'&&h==12)h=0}else if(h<12){if(pm&&h>=4)h+=12;else if(!am&&h<=6)h+=12;else if(!am&&!day&&weC&&h>=7&&h<=9)h+=12}if(t==null&&/\bservice\b/i.test(L)&&!ap&&h>=5&&h<=9)h+=12;t=p2(h)+':'+p2(mi)};
  const W2='one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve',MW={thirty:30,fifteen:15,'forty five':45,'forty-five':45,fortyfive:45,"o'clock":0,oclock:0};
- const AT='(?:at|@|around|by|before|after|from|til|until)';
- if(m=s.match(/\b(?:at|@|around|by|before|after|from)?\s*(\d{1,2}):?(\d{2})?\s*(a\.?m\.?|p\.?m\.?)(?=\s|$|[,.!?])/i)){set(m[1],m[2],m[3]);s=s.replace(m[0],' ')}
+ const AT='(?:at|@|around|by|before|after|from|til|until)',NOTT='(?!\\s*(?:glass|glasses|cups?|bottles?|min|mins|minutes|hours?|days?|weeks?|people|of|miles?|years?|times|pounds|lbs|k\\b|kids|dogs))';
+ if(m=s.match(/\b(?:from\s+|between\s+|at\s+)?(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?\s*(?:-|\u2013|to|until|till|til|and)\s*(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)(?=\s|$|[,.!?])/i)){let ap=m[3];if(!ap){const e=+m[4]%12,b=+m[1]%12;ap=b<=e?m[6]:(/^p/i.test(m[6])?'am':'pm')}set(m[1],m[2],ap);s=s.replace(m[0],' ')}
+ else if(m=s.match(new RegExp(`\\b(?:from\\s+|between\\s+)?(\\d{1,2})(?::(\\d{2}))?\\s*(?:-|\\u2013|to|until|till|til|and(?=\\s*\\d))\\s*(\\d{1,2})(?::(\\d{2}))?\\b${NOTT}`,'i'))){set(m[1],m[2]);s=s.replace(m[0],' ')}
+ else if(m=s.match(/\b(?:at|@|around|by|before|after|from)?\s*(\d{1,2}):?(\d{2})?\s*(a\.?m\.?|p\.?m\.?)(?=\s|$|[,.!?])/i)){set(m[1],m[2],m[3]);s=s.replace(m[0],' ')}
  else if(m=s.match(new RegExp(`\\b${AT}\\s+(\\d{1,2}):?(\\d{2})\\b`,'i'))){set(m[1],m[2]);s=s.replace(m[0],' ')}
  else if(m=s.match(new RegExp(`\\b${AT}\\s+(\\d{1,2})\\s+(\\d{2})\\b`,'i'))){set(m[1],m[2]);s=s.replace(m[0],' ')}
- else if(m=s.match(new RegExp(`\\b${AT}\\s+(\\d{1,2})\\b(?!\\s*(?:glass|cup|bottle|min|minutes|hour|hours|day|days|week|people|of|mile|miles)\\b)`,'i'))){set(m[1]);s=s.replace(m[0],' ')}
+ else if(m=s.match(new RegExp(`\\b${AT}\\s+(\\d{1,2})\\b${NOTT}`,'i'))){set(m[1]);s=s.replace(m[0],' ')}
  else if(m=s.match(new RegExp(`\\b${AT}\\s+(${W2})(?:\\s+(thirty|fifteen|forty[- ]?five|o'?clock))?\\b`,'i'))){set(NUMW[m[1].toLowerCase()],MW[(m[2]||'').toLowerCase().replace('-',' ')]||0);s=s.replace(m[0],' ')}
  else if(m=s.match(/\b(\d{1,2}):(\d{2})\b/)){set(m[1],m[2]);s=s.replace(m[0],' ')}
  else if(m=s.match(/\b(?:at\s+|around\s+|by\s+)?(?:noon|midday|lunchtime)\b/i)){t='12:00';s=s.replace(m[0],' ')}
- s=s.replace(/\b(?:in the\s+)?(?:morning|afternoon|evening)\b/gi,' ');
+ s=s.replace(/\b(?:in the\s+)?(?:morning|afternoon|evening)\b|\b(?:after|before) (?:work|school|dinner|lunch|church)\b|\blater(?: on| today)?\b|\bat night\b/gi,' ');
  return{t,s}}
-const FILL=/\b(?:please|can you|could you|i(?:'ve| have) got to|i(?:'ve| have) to|i need to|i want to|i wanna|i(?:'d| would) like to|i(?:'m| am) going to|i(?:'m| am) gonna|i gotta|gotta|i should|i must|i(?:'ve| have)(?: got)?(?: an?)?|i(?:'ve| have)|remind me to|reminder to|remind me|don'?t forget to|dont forget to|remember to|make sure (?:to|i)|add|put|schedule|need to|have to|i'?ll|um+|uh+|like|so)\b/gi;
-function tidy(s){s=s.replace(/\s+/g,' ').trim();for(let i=0;i<3;i++)s=s.replace(/^[\s,.\-:;!?]+|[\s,.\-:;!?]+$/g,'').replace(/^(?:on|at|for|to|and|also|then|the|is|it'?s|so|ok|okay|oh|um|uh|well|and then)\s+/i,'').replace(/\s+(?:on|at|for|to|and|by|in|the|is|this|next|around|from|every|before|after)$/i,'').trim();return capf(s)}
-const PROTECT=['mac and cheese','rice and beans','chips and salsa','peanut butter and jelly','pb and j','fish and chips','salt and pepper','bread and butter','spaghetti and meatballs','chicken and rice','chicken and waffles','biscuits and gravy','bacon and eggs','eggs and bacon','milk and cookies','shrimp and grits','burgers and fries','salt and vinegar','sweet and sour','half and half','pros and cons','bed bath and beyond','barnes and noble','bath and body works','rock and roll'];
-function clauses(text){const out=[];let t=' '+String(text||'').replace(/\b(dr|mr|mrs|ms|st|jr)\./gi,'$1')+' ';
+const FILL=/\b(?:please|can you|could you|i(?:'ve| have) got to|i(?:'ve| have) to|i need to|i want to|i wanna|i(?:'d| would) like to|i(?:'m| am) going to|i(?:'m| am) gonna|i gotta|gotta|i should|i must|i(?:'ve| have)(?: got)?(?: an?)?|i(?:'ve| have)|remind me to|reminder to|remind me|don'?t forget to|dont forget to|remember to|make sure (?:to|i)|(?:may|can|could) i add(?: something)?|one more thing|i think|i may|i might|maybe|probably|add|put|schedule|need to|have to|i'?ll|um+|uh+|like|so)\b/gi;
+/* titles read like a calendar, not like a sentence: "I'm getting my haircut" -> "Getting my haircut" */
+function tidy(s){s=s.replace(/\s+/g,' ').trim();for(let i=0;i<4;i++)s=s.replace(/^[\s,.\-:;!?]+|[\s,.\-:;!?]+$/g,'').replace(/^(?:on|at|for|to|and|also|then|the|is|it'?s|so|ok|okay|oh|um|uh|well|and then|i'?m|im|i am|we'?re|we are|i|we|is|are|will be|be|hey|hi|yeah|alright|just)\s+/i,'').replace(/\s+(?:on|at|for|to|and|by|in|the|is|this|next|around|from|every|before|after|too|also|as well|then|which|oh|um|uh|so|ok|okay)$/i,'').trim();return capf(s)}
+const PROTECT=['mac and cheese','rice and beans','chips and salsa','peanut butter and jelly','pb and j','fish and chips','salt and pepper','bread and butter','spaghetti and meatballs','chicken and rice','chicken and waffles','biscuits and gravy','bacon and eggs','eggs and bacon','milk and cookies','shrimp and grits','burgers and fries','salt and vinegar','sweet and sour','half and half','pros and cons','bed bath and beyond','barnes and noble','bath and body works','rock and roll','macaroni and cheese'];
+/* dinner words: "tacos monday pasta tuesday" is a dinner plan, not a to-do */
+const FOODW=new Set('tacos taco pasta spaghetti chili lasagna pizza salmon leftovers ham turkey burgers burger soup steak steaks sushi enchiladas curry casserole meatloaf roast burritos burrito fajitas nachos quesadillas sandwiches salad wings ribs brisket ramen pho gumbo jambalaya fondue pancakes waffles takeout stew gnocchi ravioli alfredo meatballs risotto chicken shrimp fish tilapia cod pork chops kabobs bbq lobster crab hamburgers dumplings stroganoff paella sliders gyros pierogies omelets stirfry stir tortellini carbonara pozole tamales chowder bisque cheeseseburgers pot pie potpie fry fried rice mac cheese grilled sloppy joes hot dogs french toast tikka masala pad thai shepherds shepherd\'s chinese thai mexican italian indian food breakfast out take'.split(' '));
+const FOODM=new Set('homemade leftover grilled baked spicy beef veggie vegetable slow cooker crockpot crock sheet pan one instant frozen some the a our breakfast teriyaki bbq garlic lemon honey buffalo orange sesame white red green chicken turkey shrimp pork fish taco pizza potato tomato mushroom broccoli beef italian chinese mexican thai korean night nachos'.split(' '));
+const FOODHEAD=/\b(?:tacos|taco|pasta|spaghetti|chili|lasagna|pizza|salmon|leftovers|ham|turkey|burgers?|soup|steaks?|sushi|enchiladas|curry|casserole|meatloaf|roast|burritos?|fajitas|nachos|quesadillas|sandwiches|salad|wings|ribs|brisket|ramen|pho|gumbo|jambalaya|fondue|pancakes|waffles|takeout|take out|stew|gnocchi|ravioli|alfredo|meatballs|risotto|chicken|shrimp|fish|pork chops|kabobs|lobster|crab|hamburgers|dumplings|stroganoff|paella|sliders|gyros|pierogies|stir ?fry|fried rice|mac and cheese|grilled cheese|sloppy joes|hot dogs|french toast|tikka masala|pad thai|pot ?pie|breakfast for dinner|chinese|thai|mexican|indian|tortellini|carbonara|tamales|chowder)\s*(?:night)?$/i;
+function foodOnly(t){let x=' '+t.toLowerCase().replace(/[^a-z' ]/g,' ').replace(/\s+/g,' ')+' ';
+ for(let i=0;i<3;i++)x=x.replace(/^\s*(?:and|then|so|ok|um|uh|i think|we'?re|we are|we'?ll|we will|we should|let'?s|lets|i'?m|im|i am|i'?ll|ill|gonna|going to|we|i|maybe|probably|just)\s+/,' ').replace(/^\s*(?:do|doing|make|making|cook|cooking|have|having|grill|grilling|order|ordering|get|getting|eat|eating|try|trying|bake|baking|smoke|smoking|it'?s|is)\s+/,' ');
+ x=x.replace(/\s+(?:for (?:dinner|supper)|for dinner tonight|tonight|night|again|too)\s*$/,' ').trim();if(!x||x.split(' ').length>4)return null;
+ if(!FOODHEAD.test(x))return null;if(!x.split(' ').every(w=>FOODW.has(w)||FOODM.has(w)||w=='and'||w=='for'||w=='dinner'))return null;return capf(x)}
+/* dates said as a list ("monday and wednesday", "the 22nd, 23rd") stay together as one group */
+function gSpans(c){const t=c.replace(/[\u0002\u0003]/g,' '),sp=dSpans(t),g=[];sp.forEach(x=>{const p=g[g.length-1];if(p&&/^[\s\u0002\u0003]*(?:on\s+|the\s+)?$/i.test(c.slice(p.j,x.i))&&/[\u0002\u0003]/.test(c.slice(p.j,x.i))){p.j=x.j;p.parts.push(x)}else g.push({i:x.i,j:x.j,parts:[x]})});return g}
+const LEADF=/^(?:[\s,:;\-]|and|also|then|oh|um+|uh+|so|plus|okay|ok|alright|this week|next week|the week after|for|on|my|our|schedule|plans?|dinners?|meals?|menu|supper|for the week|the week|week|is|are|here'?s|here is|i think)*$/i;
+const TAILT=/^\s*(?:at|@|around|from|by)?\s*(?:\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?)?(?:\s*(?:-|\u2013|to|until|till)\s*\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?)?)?|noon)\b/i;
+const hasWords=x=>{let y=x;gSpans(x).reverse().forEach(z=>{y=y.slice(0,z.i)+' '+y.slice(z.j)});return/[a-z]{2,}/i.test(y.replace(/\d+(?::\d+)?\s*(?:a\.?m\.?|p\.?m\.?)?/gi,' ').replace(/\b(?:and|also|then|oh|so|plus|at|on|the|for|in|um|uh|i|we|have|got|is|are|am|pm|noon|from|to|ok|okay|too|as well)\b/gi,''))};
+/* times in a piece of text: "at 9", "9:30", "6pm", "6-8pm", "noon" */
+const TSPAN=/\b(?:(?:at|@|around|from|by)\s+\d{1,2}(?::\d{2})?(?:\s*(?:a\.?m\.?|p\.?m\.?))?(?:\s*(?:-|\u2013|to|until|till)\s*\d{1,2}(?::\d{2})?(?:\s*(?:a\.?m\.?|p\.?m\.?))?)?|\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?)(?:\s*(?:-|\u2013|to)\s*\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?)?)?|\d{1,2}:\d{2}|(?:at\s+)?noon)(?=\s|$|[,.!?])/gi;
+function tSpans(txt){const out=[];let m;TSPAN.lastIndex=0;while(m=TSPAN.exec(txt)){if(/^\s*(?:glass|glasses|cups?|min|mins|minutes|hours?|days?|people|miles?|years?|k\b)/i.test(txt.slice(m.index+m[0].length)))continue;out.push({i:m.index,j:m.index+m[0].length})}return out}
+/* one clause that names several days or times ("monday dentist tuesday gym", "dentist at 9 haircut at 11",
+   "movie night saturday at 8 sunday church") becomes one piece each. The words between two days go with the
+   earlier day if that day came first in its piece, otherwise with the later day. */
+function splitAt(c,g,tail,dropLead){if(g.length<2)return[c];const cuts=[],lead=c.slice(0,g[0].i);let own=hasWords(lead)&&!(dropLead&&LEADF.test(lead));
+ for(let k=0;k<g.length-1;k++){let j=g[k].j;const m=tail&&c.slice(j,g[k+1].i).match(tail);if(m&&/\d|noon/.test(m[0]))j+=m[0].length;
+  const mid=c.slice(j,g[k+1].i);if(!hasWords(mid)){cuts.push(g[k+1].i);own=false}else if(own){cuts.push(j);own=true}else{cuts.push(g[k+1].i);own=false}}
+ const out=[];let a=dropLead&&LEADF.test(c.slice(0,g[0].i))?g[0].i:0;cuts.forEach(x=>{out.push(c.slice(a,x));a=x});out.push(c.slice(a));
+ const res=[];let carry='';out.forEach(x=>{if(!hasWords(x)){carry+=x;return}res.push(carry+x);carry=''});if(carry&&res.length)res[res.length-1]+=carry;
+ return res.length>1?res.map(x=>x.trim()).filter(Boolean):[c]}
+function splitDates(c){return splitAt(c,gSpans(c),TAILT,true).flatMap(x=>splitAt(x,tSpans(x),null,false))}
+const COMMONW=/^(?:my|her|his|the|our|their|a|an|friends?|parents|family|mom|dad|brother|sister|kids|coworkers|work|team|boss|neighbors|grandma|grandpa|aunt|uncle|cousins?|in-laws|everyone|people|dog|us|them|you|me|him|it|some|both|each|other|guys|girls)$/i;
+const FILLER=/^(?:only|just|oh|um+|uh+|so|ok|okay|well|yeah|also|like|and|then|too|plus|anyway|alright|right|hmm+|i|i'?m|im|i am|we|we'?re|and i|today i|today i'?ve|i'?ve|today)$/i;
+function clauses(text){const out=[];let t=' '+String(text||'').replace(/\b(dr|mr|mrs|ms|st|jr)\./gi,'$1').replace(/\s+-\s+/g,', ')+' ';
  PROTECT.forEach(p=>{t=t.replace(new RegExp('\\b'+p+'\\b','gi'),m=>m.replace(/ and /gi,' \u0001 '))});
- const P=escRe(NM(THEM()));let si=0;
+ const P=escRe(NM(THEM())),NOTE=new RegExp(`^(?:please\\s+)?(?:(?:and|also|oh and)\\s+)?(?:tell|text|message|note to|let|remind)\\s+(?:${P}|her|him|my (?:girlfriend|boyfriend|gf|bf|babe|love|wife|husband))\\b`,'i');let si=0;
+ t=t.replace(/\bbetween (\d{1,2}(?::\d{2})?\s*(?:am|pm)?) and (\d{1,2})/gi,'between $1 \u0001 $2');
+ t=t.replace(new RegExp(`\\b(${P}|she|her|he|him)\\s+and\\s+(i|me)\\b|\\b(me|i)\\s+and\\s+(${P}|her|him)\\b`,'gi'),m=>m.replace(/ and /i,' \u0001 '));
+ const fix=x=>x.replace(/\u0001/g,'and').replace(/\u0002/g,',').replace(/\u0003/g,'and');
  t.split(/(?<=[.!?])\s+|\n+|[;]+/).forEach(sent=>{sent=sent.trim();if(!sent)return;const q=/\?\s*$/.test(sent);sent=sent.replace(/[.!?]+\s*$/,'');si++;
-  if(new RegExp(`^(?:please\\s+)?(?:tell|text|message|note to|let)\\s+(?:${P}|her|him|my (?:girlfriend|boyfriend|gf|bf|babe|love|wife|husband))\\b`,'i').test(sent)){out.push({c:sent.replace(/\u0001/g,'and'),si,q});return}
-  const parts=sent.split(/(,|\band also\b|\balso\b|\bplus\b|\band then\b|\bthen\b|\band\b|\b&\b|\bso (?=we\b|i\b|let'?s\b)|\bbecause\b)/i);let cur='';
-  for(let i=0;i<parts.length;i+=2){const x=parts[i].trim(),sep=(parts[i-1]||'').trim().toLowerCase();if(!x)continue;
-   if(cur&&/^(and|&)$/.test(sep)&&/\bwith\s+[A-Z][a-z]+$/.test(cur)&&/^[A-Z][a-z]+\b/.test(x)&&!/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|I|We|Tomorrow|Today|Tonight)/.test(x)){cur+=' and '+x;continue}
-   if(cur)out.push({c:cur.replace(/\u0001/g,'and'),si,q});cur=x}
-  if(cur)out.push({c:cur.replace(/\u0001/g,'and'),si,q})});
+  const nw=(()=>{const m=sent.match(/\b(?:next week|the week after)\b(?!\s+(?:is|will)\b)/i);if(!m)return false;const e=m.index+m[0].length,sp=dSpans(sent).filter(z=>z.j>e&&new RegExp(`\\b(?:${WKR})\\b`,'i').test(sent.slice(z.i,z.j)));return sp.length>1&&!hasWords(sent.slice(e,Math.max(e,sp[0].i)).replace(/^\s*[:,]/,''))||/^\s*(?:(?:and|so|also|ok|okay)\s+)?(?:next week|the week after)\b/i.test(sent)&&dSpans(sent).length>1})();
+  const mh=/\b(?:dinners?|meals?|menu|supper)\b/i.test(sent)&&dSpans(sent).length>1;
+  /* keep "monday and wednesday" together, unless the second day starts its own thing ("market saturday and sunday we're ...") */
+  {const sp=dSpans(sent);for(let k=sp.length-1;k>0;k--){let gap=sent.slice(sp[k-1].j,sp[k].i);const bare=/^\s+$/.test(gap)&&WKONLY.test(sent.slice(sp[k-1].i,sp[k-1].j).trim())&&WKONLY.test(sent.slice(sp[k].i,sp[k].j).trim());if(bare)gap=','+gap;else if(!/^\s*(?:,\s*(?:and\s+)?|and\s+|&\s*|or\s+|,?\s*and\s+on\s+)$/i.test(gap))continue;
+    const before=sent.slice(0,sp[k-1].i).split(/,|\band\b|\bthen\b|\balso\b/i).pop(),after=sent.slice(sp[k].j);
+    if(!LEADF.test(before)&&hasWords(before)&&hasWords((after.split(/,|\band\b|\bthen\b|\balso\b/i)[0]||'').replace(TAILT,' ')))continue;
+    sent=sent.slice(0,sp[k-1].j)+gap.replace(/,/g,'\u0002').replace(/\band\b|&|\bor\b/gi,'\u0003')+sent.slice(sp[k].i)}}
+  const push=(x,cause)=>{x=x.trim().replace(/^(?:(?:our|the|my)\s+)?(?:dinners|meals|menu|(?:dinner|meal|supper)(?=\s*(?:plans?\b|this week|next week|for (?:the|this|next) week|:)))(?:\s+(?:plan|plans|for|this|next|the|week))*\s*:?\s*(?=\S)/i,m=>dSpans(x).length?'':m);if(!x||FILLER.test(x))return;
+   /* "every morning make the bed every night take my meds" */
+   const ev=x.search(/\s(?=every (?:morning|night|evening|day|afternoon)\b)/i);if(ev>0&&/^every (?:morning|night|evening|day|afternoon)\b/i.test(x)){push(x.slice(0,ev),cause);push(x.slice(ev),cause);return}
+   splitDates(x).forEach(y=>{if(!FILLER.test(y.trim()))out.push({c:y.replace(/\u0001/g,'and'),si,q,nw,mh,cause})})};
+  /* a note to them can be followed by more things: "tell maya X and tomorrow we're going to Y" */
+  if(NOTE.test(sent)){let cut=-1;
+   for(const z of dSpans(sent)){const pre=sent.slice(0,z.i),mm=pre.match(/(?:,\s*|\s)(?:and\s+)?(?:also\s+|then\s+|oh and\s+)?$/i);if(!mm||!/\band\b|,/.test(mm[0]))continue;if(/^\s*(?:,\s*)?(?:at\s+\S+\s+)?(?:we|we'?re|were|i|i'?m|im|i'?ll|ill|i have|she|he|my|our)\b/i.test(sent.slice(z.j,z.j+40))){cut=z.i-mm[0].length;break}}
+   const w=sent.search(/\s(?:,\s*)?(?:and|also)\s+(?:also\s+|then\s+)?(?=we need\b|we'?re out of\b|i need to\b|we have to\b|we gotta\b)/i);if(w>0&&(cut<0||w<cut))cut=w;
+   {const re=/\s(?:,\s*)?(?:and also|oh and|and then|also)\s+(?=(?:we|we'?re|i|i'?m|im|i'?ll|ill|let'?s|remind me|don'?t forget)\b)/gi;let mm;while(mm=re.exec(sent)){const rest=sent.slice(mm.index);if(dSpans(rest).length||tSpans(rest).length||/\bneed\b|\bremind me\b/i.test(rest)){if(cut<0||mm.index<cut)cut=mm.index;break}}}
+   if(cut<=0){out.push({c:fix(sent),si,q});return}
+   out.push({c:fix(sent.slice(0,cut)),si,q});sent=sent.slice(cut).replace(/^\s*,?\s*(?:oh\s+)?(?:and|also)\s+(?:also\s+|then\s+)?/i,'')}
+  const parts=sent.split(/(,|\band also\b|\balso\b|\bplus\b|\band then\b|\bthen\b|\band\b|\b&\b|\bso (?=we\b|we'?re\b|i\b|i'?m\b|let'?s\b)|\bbecause\b|\bwhile\b|(?=\bwe need\b)|(?=\bremind (?:her|him|my)\b)|(?=\b(?:i'?m|im|i am) feeling\b)|(?=\bfeeling\s+(?:so\s+|really\s+|pretty\s+|kinda\s+|a bit\s+|super\s+|very\s+)?(?:low|sad|down|bad|tired|meh|ok|okay|fine|good|happy|great|amazing|awesome)\b)|(?=\b(?:had|drank)\s+(?:like\s+|about\s+)?(?:\d+|one|two|three|four|five|six|seven|eight)\s+(?:glass|glasses|cups?\s+of\s+water|bottles?\s+of\s+water|waters)\b)|\bso (?=get\b|grab\b|pick up\b|buy\b|we need\b))/i);let cur='',curSep='';
+  for(let i=0;i<parts.length;i+=2){const x=(parts[i]||'').trim(),sep=(parts[i-1]||'').trim().toLowerCase();if(!x)continue;
+   /* "dinner with tom and sara at 7" is one thing */
+   if(cur&&/^(and|&)$/.test(sep)){const wm=cur.match(/\bwith\s+([A-Za-z]+)$/);const fw=(x.match(/^[A-Za-z']+/)||[''])[0];
+    if(wm&&!COMMONW.test(wm[1])&&fw&&x.split(/\s+/).length<=4&&!COMMONW.test(fw)&&!VERBS.test(fw)&&!dSpans(fw).length&&!/^(?:i|we|we're|i'm|im|she|he|they|it|then|also|tomorrow|today|tonight|every|on|at|the|my|her|his|our)$/i.test(fw)&&(/^[A-Z]/.test(wm[1])===/^[A-Z]/.test(fw)||/^[a-z]/.test(wm[1]))){cur+=' and '+x;continue}}
+   if(cur)push(cur,/^so\b|^because$|^while$/.test(sep)?(sep=='so'?'cause':'after'):'');cur=x;curSep=sep}
+  if(cur)push(cur,/^(?:because|while)$/.test(curSep)?'after':'')});
  return out}
-function classify(raw,q){raw=raw.trim();if(!raw)return null;const L=raw.toLowerCase(),Pr=escRe(NM(THEM()).toLowerCase());let m;
- if(m=raw.match(new RegExp(`^(?:please\\s+)?(?:tell|text|message|note to|let)\\s+(?:${Pr}|her|him|my (?:girlfriend|boyfriend|gf|bf|babe|love|wife|husband))\\b[\\s,:]*(?:know\\s+)?(?:that\\s+)?(.+)`,'i')))
-  return{k:'note',txt:capf(m[1].replace(/^to\s+/i,'').replace(/\bshe'?s\b|\bhe'?s\b/gi,'you\'re').replace(/\b(?:she|he) is\b/gi,'you are').replace(/\b(?:she|he)\b/gi,'you').replace(/\b(?:her|him)\b(?=\s*(?:$|[,.!?]|and\b|so\b|too\b|a lot\b|so much\b))/gi,'you').trim())};
+const NOTE2=(Pr)=>new RegExp(`^(?:please\\s+)?(?:(?:and|also|oh and)\\s+)?(?:tell|text|message|note to|let|remind)\\s+(?:${Pr}|her|him|my (?:girlfriend|boyfriend|gf|bf|babe|love|wife|husband))\\b[\\s,:]*(?:know\\s+)?(?:that\\s+)?(.+)`,'i');
+function classify(raw,q,nw,mh){raw=raw.trim();if(!raw)return null;const L=raw.toLowerCase(),Pr=escRe(NM(THEM()).toLowerCase());let m;
+ if(m=raw.match(NOTE2(Pr)))
+  return{k:'note',txt:capf(m[1].replace(/^to\s+/i,'').replace(/\bshe'?s\b|\bhe'?s\b/gi,'you\'re').replace(/\b(?:she|he) is\b/gi,'you are').replace(/\b(?:she|he)\b/gi,'you').replace(/\b(?:her|him)\b(?=\s*(?:$|[,.!?]|and\b|so\b|too\b|a lot\b|so much\b|today\b|tonight\b))/gi,'you').replace(/\b(?:her|his)\b/gi,'your').replace(/\bhim\b/gi,'you').trim())};
  if(/\bsend\b/.test(L)&&(/\bheart\b/.test(L)||new RegExp(`\\bsend (?:${Pr}|her|him|my (?:girlfriend|boyfriend|gf|bf|babe))\\b.*\\blove\\b`).test(L)))return{k:'heart'};
- if(!/\b(?:coffee|tea|wine|beer|soda|juice|milk|smoothie|lemonade)\b/.test(L)&&(m=L.match(/\b(?:drank|had|drink|drinking|finished)\s+(?:like\s+|about\s+|around\s+|maybe\s+)?(\d+|an?|one|two|three|four|five|six|seven|eight)\s+(?:glass|glasses|cups?|bottles?|waters)\b(?:\s+of\s+water)?/)||L.match(/\b(\d+|one|two|three|four|five|six|seven|eight)\s+(?:glass|glasses|cups?|bottles?)\s+of\s+water\b/))&&(/water/.test(L)||/glass/.test(L)))return{k:'water',n:NUMW[m[1]]||+m[1]};
+ const dailyRe=/\b(?:every ?day|daily|each day|every (?:morning|night|evening|afternoon))\b/gi,daily=dailyRe.test(L);
+ if(!daily&&!/\b(?:coffee|tea|wine|beer|soda|juice|milk|smoothie|lemonade)\b/.test(L)&&(m=L.match(/\b(?:drank|had|drink|drinking|finished)\s+(?:like\s+|about\s+|around\s+|maybe\s+)?(\d+|an?|one|two|three|four|five|six|seven|eight)\s+(?:glass|glasses|cups?|bottles?|waters)\b(?:\s+of\s+water)?/)||L.match(/\b(\d+|one|two|three|four|five|six|seven|eight)\s+(?:glass|glasses|cups?|bottles?)\s+of\s+water\b/))&&(/water/.test(L)||/glass/.test(L)))return{k:'water',n:NUMW[m[1]]||+m[1]};
  let s0=raw,mood=null;
- if(m=L.match(/\b(?:i'?m|im|i am|feeling|feel|my mood is|mood is|mood)\s+(?:so\s+|really\s+|pretty\s+|kinda\s+|kind of\s+|a bit\s+|super\s+|very\s+|a little\s+)?(low|sad|down|bad|tired|exhausted|stressed|meh|ok|okay|fine|alright|good|happy|great|amazing|awesome|fantastic|excited)\b(?!\s+(?:to|at|with)\b)/)){
+ if(m=L.match(/\b(?:i'?m|im|i am|feeling|feel|my mood is|mood is|mood)\s+(?:in\s+an?\s+|doing\s+|feeling\s+)?(?:so\s+|really\s+|pretty\s+|kinda\s+|kind of\s+|a bit\s+|super\s+|very\s+|a little\s+)?(low|sad|down|bad|tired|exhausted|stressed|meh|ok|okay|fine|alright|good|happy|great|amazing|awesome|fantastic|excited)\b(?:\s+mood)?(?!\s+(?:to|at|with)\b)/)){
   mood={low:'Low',sad:'Low',down:'Low',bad:'Low',tired:'Low',exhausted:'Low',stressed:'Low',meh:'Okay',ok:'Okay',okay:'Okay',fine:'Okay',alright:'Okay',good:'Good',happy:'Good',great:'Great',amazing:'Great',awesome:'Great',fantastic:'Great',excited:'Great'}[m[1]];
-  const rest=(L.slice(0,m.index)+' '+L.slice(m.index+m[0].length)).replace(/\b(?:today|right now|now|tonight|of|about|that|because|so)\b/g,' ').trim();
+  const rest=(L.slice(0,m.index)+' '+L.slice(m.index+m[0].length)).replace(/\b(?:today|right now|now|tonight|of|about|that|because|so|and)\b/g,' ').trim();
   if(rest.split(/\s+/).filter(Boolean).length<=3)return{k:'mood',v:mood};
   s0=raw.slice(0,m.index)+' '+raw.slice(m.index+m[0].length)}
- const dailyRe=/\b(?:every ?day|daily|each day|every (?:morning|night|evening|afternoon))\b/gi,daily=dailyRe.test(L);if(daily)s0=s0.replace(dailyRe,' ');
- const dd=grabDate(s0),tt=grabTime(dd.s,L);let s=tt.s;const d=dd.d,t=tt.t,dx=!!d,tx=!!t;
+ if(daily)s0=s0.replace(dailyRe,' ');
+ const dd=grabDate(s0,nw),tt=grabTime(dd.s,L);let s=tt.s;const d=dd.d,t=tt.t,dx=!!d,tx=!!t,wk=dd.wk;
  const Q=!/^(?:can|could|would|will) you (?:please )?(?:remind me|add|put|schedule|set|make a note|note)\b/i.test(raw)&&(q||/^(?:what|where|when|who|how|should we|do you|did you|are you|will you|would you|wanna|want to|could you|can you)\b/i.test(raw));
  /* a gift or surprise for them: keep it on my day, hidden from them */
- if(new RegExp(`\\b(?:${Pr}(?:'s)?|her|him)\\b`,'i').test(L)&&/\b(?:gift|gifts|present|presents|flowers|surprise|card|ring|jewelry|necklace|birthday|anniversary)\b/i.test(L)&&!/\b(?:we|we're|us|our)\b/i.test(L)){const txt=tidy(s.replace(FILL,' '));if(txt)return{k:'todo',txt,d:d||today(),t,dx,tx,priv:true}}
+ if(new RegExp(`\\b(?:${Pr}(?:'s)?|her|him)\\b`,'i').test(L)&&/\b(?:gift|gifts|present|presents|flowers|surprise|card|ring|jewelry|necklace|birthday|anniversary)\b/i.test(L)&&!/\b(?:we|we're|us|our)\b/i.test(L)&&!/\b(?:party|dinner|shower)\b/i.test(L)){const txt=tidy(s.replace(FILL,' ').replace(/\bwhile (?:she|he)'?s?\b.*$/i,''));if(txt)return{k:'todo',txt,d:d||today(),t,dx,tx,wk,priv:true}}
  /* groceries */
- const store=new RegExp(`\\b(?:${STORES})\\b`,'i').test(L),strong=/\b(?:buy|purchase)\b/i.test(L)||(/\b(?:grocery list|shopping list|to the list|groceries)\b/i.test(L)&&!/\bgrocer(?:y|ies) (?:run|shopping)\b|\bgo grocery\b/i.test(L))||store,weak=/\b(?:need|needs|out of|get|grab|pick up|gotta get|we're low on|low on)\b/i.test(L);
- if(strong||weak||Q){const it=tidy(s.replace(new RegExp(`\\b(?:buy|purchase|can you|could you|we need|i need|we'?ll need|needs?|we'?re out of|we are out of|i'?m out of|out of|we'?re low on|low on|some|more|a few|a couple(?: of)?|add|to the (?:grocery |shopping )?list|grocery list|shopping list|groceries|grocery|for the house|for (?:dinner|lunch|breakfast|the week)|from (?:${STORES})|at (?:${STORES})|go to (?:${STORES})|(?:${STORES})|go to|for|from|at|grab|pick up|get|gotta|we|i|please)\\b`,'gi'),' ').replace(/^(?:an?|the)\s+/i,''));
+ const store=new RegExp(`\\b(?:${STORES})\\b`,'i').test(L),strong=/\b(?:buy|purchase)\b/i.test(L)||(/\b(?:grocery list|shopping list|to the list|groceries)\b/i.test(L)&&!/\bgrocer(?:y|ies) (?:run|shopping)\b|\bgo grocery\b|\b(?:getting|get|doing|do) (?:the )?groceries\b|\bgroceries (?:at|with)\b/i.test(L))||store,weak=/\b(?:need|needs|out of|get|grab|pick up|gotta get|we're low on|low on)\b/i.test(L);
+ if((strong||weak||Q)&&!/^(?:\S+\s+){0,3}?(?:return|exchange|drop off|pick up (?:my|the|a|our) (?:prescription|order|package|photos))\b/i.test(L)){const it=tidy(s.replace(new RegExp(`\\b(?:buy|purchase|can you|could you|we need|i need|we'?ll need|needs?|we'?re out of|we are out of|i'?m out of|out of|we'?re low on|low on|some|more|a few|a couple(?: of)?|add|to the (?:grocery |shopping )?list|grocery list|shopping list|groceries|grocery|for the house|for (?:dinner|lunch|breakfast|the week)|from (?:${STORES})|at (?:${STORES})|go to (?:${STORES})|(?:${STORES})|go to|to bring|bring|to get|for|from|at|grab|pick up|get|gotta|we|i|please)\\b`,'gi'),' ').replace(/^(?:an?|the)\s+/i,''));
   const list=it?splitGroc(it):null;
-  if(list)return{k:'groc',txt:list[0],list,dx};
-  if((strong&&!dx&&!/\b(?:buy|purchase)\s+(?:tickets?|a gift|gifts?|presents?)\b/i.test(L))&&it)return{k:'groc',txt:it,list:[it],dx};
+  const errandDay=dx&&!strong&&!/\b(?:need|needs|out of|low on)\b/i.test(L)&&list&&list.length==1;
+  if(list&&!errandDay)return{k:'groc',txt:list[0],list,dx};
+  if(!errandDay&&(strong&&!dx&&!/\b(?:buy|purchase)\s+(?:tickets?|a gift|gifts?|presents?)\b/i.test(L))&&it)return{k:'groc',txt:it,list:[it],dx};
   const it2=(it||'').replace(/^(?:a|an)\s+/i,'').replace(/^./,c=>c.toUpperCase());
-  if(!dx&&!tx&&/\b(?:we|i)\s*(?:need|needs|are out of|'re out of|ran out of)\b/i.test(L)&&it2&&it2.split(/\s+/).length<=4&&!VERBS.test(it2.split(/\s+/)[0])&&!/\b(?:babysitter|sitter|nap|break|vacation|haircut|appointment|plumber|help|ride|talk|money|sleep|time|date|hug)\b/i.test(it2))return{k:'groc',txt:it2,list:[it2],dx}}
+  if(!errandDay&&!dx&&!tx&&/(?:^|\b(?:we|i)\s*)(?:need|needs|are out of|'re out of|ran out of)\b/i.test(L)&&!/\bneed to\b/i.test(L)&&it2&&it2.split(/\s+/).length<=4&&!VERBS.test(it2.split(/\s+/)[0])&&!/\b(?:babysitter|sitter|nap|break|vacation|haircut|appointment|plumber|help|ride|talk|money|sleep|time|date|hug)\b/i.test(it2))return{k:'groc',txt:it2,list:[it2],dx}}
  if(Q)return{k:'note',txt:capf(raw.replace(/\s+/g,' ').trim())+'?'};
- /* dinner */
  const sl=s.toLowerCase().replace(/\s+/g,' ');
- if(/\b(?:dinner|supper)\b/i.test(L)&&/\bwith\b/i.test(sl)&&!/\b(?:dinner|supper)\s+(?:at|reservations?)\b/i.test(sl)){const w=sl.match(/\bwith\b.*$/)[0],dish=tidy(sl.replace(/\bwith\b.*$/,'').replace(/\b(?:dinner|supper|for|is|are|we'?re having|we are having|having|have|make|making|cook|cooking|eat|eating|let'?s|lets|we|our|the)\b/gi,' ').replace(FILL,' '));return{k:'plan',txt:'Dinner '+tidy(w).toLowerCase()+(dish?': '+dish.toLowerCase():''),d:d||today(),t,who:new RegExp(`\\bwith (?:${Pr}|her|him)\\b`,'i').test(L)||/\b(?:we|us|our)\b/i.test(L)?'both':ME,dx,tx}}
+ const BOTH=/\b(?:we'?re both going(?: to)?|we are both going(?: to)?|which we'?re both going to|we'?ll both be there|both of us are going)\b/gi;
+ /* time off */
+ if(m=sl.match(/\b(?:i'?m|im|i am)\s+off(?:\s+(?:work|from work))?\b|\b(?:day off|off work|pto|vacation day|working from home|work from home|wfh|out of (?:the )?office|ooo)\b/)){const rest=sl.replace(m[0],' ').replace(FILL,' ').replace(/\b(?:i|have|a|the|my|is|it'?s|and|so)\b/g,' ').trim();if(rest.split(/\s+/).filter(Boolean).length<=1)return{k:'plan',txt:/home|wfh/.test(m[0])?'Working from home':/office|ooo/.test(m[0])?'Out of office':/day off|pto|vacation/.test(m[0])?'Day off':'Off work',d:d||today(),t,who:ME,dx,tx,wk}}
+ /* dinner */
+ const evDin=/\b(?:birthday|bday|anniversary|christmas|holiday|work|team|company|office|rehearsal|family|thanksgiving|church|engagement|retirement|graduation|reunion|potluck)\s+(?:dinner|supper)\b/i.test(L),
+  atPl=sl.match(/\b(?:at|over at|to)\s+((?:her|his|my|our|their|the|[a-z]+'s|[a-z]+s')\s+[a-z' ]*?|[a-z]+'s|[a-z]+s')\s*(?:house|place)?\s*(?:for (?:dinner|supper))?\s*$/);
+ const herF=/\b(?:her|his)\s+(?:\w+\s+)?(?:parents|mom'?s?|moms|dad'?s?|family|sister'?s?|sisters|brother'?s?|brothers|cousin'?s?|cousins|nephew'?s?|nephews|niece'?s?|nieces|aunt'?s?|uncle'?s?|grandma'?s?|grandpa'?s?|grandparents|friend'?s?|friends|work|company|boss)\b/i.test(L);
+ const weW=/\b(?:we|we'?re|we'?ll|us|our|together|both of us)\b/i.test(L)||new RegExp(`\\b(?:${Pr}|she|her)\\s+and\\s+(?:i|me)\\b|\\b(?:me|i)\\s+and\\s+(?:${Pr}|her)\\b`,'i').test(L);
+ if(/\b(?:dinner|supper)\b/i.test(L)&&(evDin||(atPl&&!/\bdinner (?:is|will be)\b/.test(sl)))){const txt=evDin||/^\s*(?:christmas|new year|thanksgiving|easter|valentine|halloween)/.test(sl)?tidy(s.replace(BOTH,' ').replace(/\b(?:we'?re having|we have|we'?re going to|is|are|has|have)\b/gi,' ').replace(FILL,' ')):'Dinner at '+tidy(atPl[1]).toLowerCase();return{k:'plan',txt,d:d||today(),t,who:weW||herF||BOTH.test(L)?'both':ME,dx,tx,wk}}
+ if(/\b(?:dinner|supper)\b/i.test(L)&&/\bwith\b/i.test(sl)&&!/\b(?:dinner|supper)\s+(?:at|reservations?)\b/i.test(sl)){const w=sl.match(/\bwith\b.*$/)[0],dish=foodOnly(tidy(sl.replace(/\bwith\b.*$/,'').replace(/\b(?:dinner|supper|for|is|are|we'?re having|we are having|having|have|make|making|cook|cooking|eat|eating|let'?s|lets|we'?re going to|we are going to|we'?re|going to|go to|going|out|to|we|our|the)\b/gi,' ').replace(FILL,' '))||'');return{k:'plan',txt:'Dinner '+tidy(w).toLowerCase()+(dish?': '+dish.toLowerCase():''),d:d||today(),t,who:new RegExp(`\\bwith (?:${Pr}|her|him)\\b`,'i').test(L)||weW||herF?'both':ME,dx,tx,wk}}
  if(/\b(?:dinner|supper)\b/i.test(L)&&!/\b(?:dinner|supper)\s+(?:with|at|reservations?|date|out|party)\b/i.test(sl)&&!/\breservations?\b/i.test(L)&&!/\b(?:out to|go to|going to|go out (?:to|for)) (?:dinner|eat)\b/i.test(L)){
-  const dish=tidy(s.replace(/\b(?:dinner|supper|for|is|are|we'?re having|we are having|having|have|make|making|cook|cooking|eat|eating|let'?s|lets|tonight'?s?|plan|planned|gonna|going to|i'?m|i am|we|we'?ll|will be|be|on|the|our|what'?s|whats|it'?s)\b/gi,' ').replace(FILL,' '));
-  if(dish)return{k:'meal',txt:dish,d:d||today(),dx};
-  return{k:'plan',txt:'Dinner',d:d||today(),t,who:'both',dx,tx}}
- /* plans together */
- const withP=new RegExp(`\\bwith (?:${Pr}|her|him|my (?:girlfriend|boyfriend|gf|bf|babe|love))\\b`,'i').test(L),we=/\b(?:we|we'?re|we'?ll|us|our|together|both of us|date night|date|anniversary)\b/i.test(L),ev=/\b(?:party|wedding|concert|trip|vacation|movies?|reservations?|game night|brunch|visit|visiting|flight|festival|show|birthday|bbq|cookout|hangout|hang out|drinks|beach|with|out of town|(?:dinner|lunch|breakfast|brunch) (?:at (?!\d|noon)|with))\b/i.test(L),mP=new RegExp(`\\b${Pr}(?:'s)?\\b`,'i').test(L);
- if(!daily&&(we||withP||ev||(mP&&(d||t||new RegExp(`^${Pr}\\b`,'i').test(L))))){const who=we||withP?'both':mP&&!/\bwith\b/i.test(L)?THEM():ME;
-  let x=s.replace(/\b(?:we'?re going to|we are going to|we'?re going|we are going|we'?re|we have(?: an?)?|we'?ll|we will|let'?s go to|let'?s go|let'?s|lets|we should|we gotta|going to|go to|have an?|have|we)\b/gi,' ').replace(new RegExp(`\\bwith (?:${Pr}|her|him|us|each other)\\b`,'gi'),' ');
-  if(who!=ME)x=x.replace(new RegExp(`\\b${Pr}(?:'s| has(?: an?)?| is| needs to| has to)?\\b`,'gi'),' ');
-  const txt=tidy(x.replace(FILL,' '));if(txt)return{k:'plan',txt,d:d||today(),t,who,dx,tx}}
+  const dish=tidy(s.replace(/\b(?:dinner|supper|for|is|are|we'?re having|we are having|having|have|make|making|cook|cooking|eat|eating|let'?s|lets|tonight'?s?|plan|planned|gonna|going to|i'?m|i am|we|we'?ll|will be|be|on|the|our|what'?s|whats|it'?s|do|doing|we should)\b/gi,' ').replace(FILL,' '));
+  if(dish)return{k:'meal',txt:dish,d:d||today(),dx,wk};
+  return{k:'plan',txt:'Dinner',d:d||today(),t,who:'both',dx,tx,wk}}
+ /* food on a day: "tacos monday", "tomorrow we're grilling steaks", "tonight we're ordering pizza" */
+ if(!daily&&!/\b(?:out|restaurant|for (?:breakfast|lunch|brunch))\b/i.test(sl)){const f=foodOnly(sl);if(f&&(dx||mh||/^\s*(?:we'?re|we are|we'?ll|i'?m|im|let'?s|lets|we should)?\s*(?:make|making|cook|cooking|grill|grilling|order|ordering|bake|baking|smoke|smoking)\b/i.test(sl.trim())))return{k:'meal',txt:f,d:d||today(),dx,wk}}
+ /* plans */
+ const subjP=new RegExp(`^(?:and\\s+|then\\s+|so\\s+)?(?:${Pr}|she|he)\\s+(?:has|have|is|'s|needs to|has to|works|will|gets|goes|starts|leaves|flies|is going to|got)\\b`,'i').test(sl.trim())||new RegExp(`^(?:and\\s+|then\\s+)?(?:${Pr}'?s)\\s`,'i').test(sl.trim());
+ const objP=new RegExp(`\\b(?:pick(?:ing)?|drop(?:ping)?|call(?:ing)?|text(?:ing)?|meet(?:ing)?|take|taking|help(?:ing)?|ask|surprise|bring(?:ing)?|hug|kiss|remind|wake)\\s+(?:up\\s+|off\\s+)?(?:${Pr}|her|him)\\b`,'i').test(L);
+ const withP=new RegExp(`\\bwith (?:${Pr}|her|him|my (?:girlfriend|boyfriend|gf|bf|babe|love))\\b`,'i').test(L),date=/\b(?:date night|date|anniversary|double date)\b/i.test(L),
+  withE=/\bwith\b/i.test(L)&&!/\b(?:call|meeting|appointment|appt|session|chat|zoom|interview|consultation|meet)\s+with\b/i.test(L),
+  ev=withE||/\b(?:party|wedding|concert|trip|vacation|movies?|reservations?|game night|brunch|visit|visiting|flight|fly|festival|show|birthday|bbq|cookout|hangout|hang out|drinks|beach|out of town|game|draft|golf|golfing|hunting|fishing|5k|race|marathon|tournament|shower|recital|parade|market|zoo|museum|aquarium|lights|range|escape room|church|mass|(?:church|candlelight|memorial|worship|sunday|christmas eve) service|bible study|trivia|bowling|karaoke|ski|skiing|skating|hike|hiking|camping|cabin|open house|play|ballet|nutcracker|musical|graduation|funeral|reunion|potluck|swap|secret santa|white elephant|(?:dinner|lunch|breakfast|brunch) (?:at (?!\d|noon)|with)|work (?:lunch|dinner|party|event|trip)|holiday (?:lunch|party))\b/i.test(L)||/\b(?:thanksgiving|christmas|new year'?s|easter|friendsgiving)\b/i.test(s)||herF||/\b(?:my|her|his|our)\s+(?:parents'?|mom'?s|dad'?s|grandma'?s|grandparents'?|family'?s?|in-laws'?|brother'?s|sister'?s)\b/i.test(L),
+  mP=!objP&&new RegExp(`\\b${Pr}(?:'s)?\\b`,'i').test(L);
+ const errand=/^(?:call|mail|send|buy|get|pick|drop|order|return|wrap|pay|book|schedule|email|text|clean|fix|bake|write|sign|renew|cancel|print|ship|grab|address|decorate|hang|set up|put up|take down|take|bring|make|finish|start|reserve|rsvp|confirm)\b/i.test(tidy(s.replace(FILL,' ')).toLowerCase());
+ if(!daily&&(weW||withP||date||(ev&&!errand)||subjP||(mP&&(d||t)))){
+  const who=subjP&&!weW&&!BOTH.test(L)?THEM():weW||withP||date||herF||BOTH.test(L)?'both':mP&&!/\bwith\b/i.test(L)?THEM():ME;
+  let x=s.replace(BOTH,' ').replace(/\b(?:we'?re going to|we are going to|we'?re going|we are going|we'?re|we have(?: an?)?|we'?ll|we will|let'?s go to|let'?s go|let'?s|lets|we should|we gotta|going to|go to|have an?|have|we)\b/gi,' ').replace(new RegExp(`\\b(?:${Pr}|she|her)\\s+and\\s+(?:i|me)\\b(?:\\s+(?:are|have|will))?|\\b(?:me|i)\\s+and\\s+(?:${Pr}|her)\\b(?:\\s+(?:are|have|will))?`,'gi'),' ').replace(new RegExp(`\\bwith (?:${Pr}|her|him|us|each other)\\b`,'gi'),' ');
+  if(who!=ME)x=x.replace(new RegExp(`^\\s*(?:and\\s+|then\\s+|so\\s+)?(?:(?:${Pr}|she|he)(?: has| have| is| needs to| has to| will| got)(?:\\s+(?:a|an|the))?|(?:she|he)\\b)`,'i'),' ').replace(new RegExp(`\\b${Pr}(?:'s| has(?: an?)?| is| needs to| has to)?\\b`,'gi'),m=>/'s$/.test(m)?m:' ');
+  const txt=tidy(x.replace(FILL,' ').replace(/^\s*(?:i'?m|im|i am|i'?ll be|ill be)\s+/i,''));if(txt)return{k:'plan',txt,d:d||today(),t,who,dx,tx,wk}}
  /* one-off or every-day item for me */
- const txt=tidy(s.replace(FILL,' '));if(!txt)return null;
- const frag=!daily&&!tx&&txt.split(/\s+/).length<=3&&!VERBS.test(txt);
- return daily?{k:'routine',txt,t}:{k:'todo',txt,d:d||today(),t,frag,dx,tx}}
+ const txt=tidy(s.replace(FILL,' ').replace(/\b(?:we|we'?re|we should)\s+(?:do\s+(?:a|an|the)\s+)?/gi,' '));if(!txt)return null;
+ const frag=!daily&&!tx&&txt.split(/\s+/).length<=3&&!VERBS.test(txt)&&!/^\S+\s+(?:the|a|an|my|her|his|our|their|some|out|up|off|down|in)\b/i.test(txt);
+ return daily?{k:'routine',txt,t}:{k:'todo',txt,d:d||today(),t,frag,dx,tx,wk}}
 let ASKO={},ASKR=[];
 const KINDS=['todo','plan','meal','groc','note'];
-function interpret(text){const out=[];
- for(const{c,si,q}of clauses(text)){let r=classify(c,q);if(!r)continue;r.si=si;r.src=c;
+/* "Picking up the rental car" -> "Pick up the rental car" (only for the first word, and not for activities like "Hunting") */
+const KEEPING=/^(?:wedding|meeting|morning|evening|nothing|building|clothing|painting|thanksgiving|spring|thing|ring|string|ceiling|camping|hiking|bowling|skiing|fishing|hunting|golfing|shopping|swimming|running|skating|sledding|caroling|boating|sailing|dancing|reading|bring|sing|king|swing|sightseeing|tubing|gaming|trick|shooting|watching|wrapping|baking|cooking|cleaning|lighting|clothing|parking|housewarming|christening|evening)$/i;
+const EBASE=new Set('make take bake drive have give leave move decorate change prepare come arrive skate hike ride write use date shave dance serve bike race celebrate donate trade share hire file schedule organize exercise practice notarize wipe dine close smoke tune state replace trace raise erase price quote vote type wave rake mince slice dice grate glaze save pave graze update create return-'.split(' '));
+function ger(t){const m=t.match(/^([A-Za-z]+ing)\b(\s+.+)$/);if(!m||KEEPING.test(m[1]))return t;const w=m[1].toLowerCase(),st=w.slice(0,-3);let b;
+ if(EBASE.has(st+'e'))b=st+'e';else if(/([bdgmnprt])\1$/.test(st)&&!/(?:ll|ss|zz)$/.test(st))b=st.slice(0,-1);else b=st;if(b.length<2)return t;return capf(b)+m[2]}
+const RELR=new RegExp(`\\b(?:the\\s+)?(day after(?!\\s+(?:tomorrow|christmas|thanksgiving|new year))(?:\\s+that)?|next day|following day|night before|day before(?:\\s+that)?|night after)\\b|\\bthe\\s+((?:${WKR}) after(?!\\s+(?:work|school|dinner|lunch|church|class|practice))(?:\\s+that)?)\\b`,'i');
+function interpret(text){const out=[],seen={},cont={},CL=clauses(text);
+ for(let ci=0;ci<CL.length;ci++){const{c:c0,si,q,nw,mh,cause}=CL[ci];
+  if(!seen[si]){seen[si]=1;cont[si]=/^\s*(?:then|after that|afterwards|after|and then|and|also|plus|oh and|later)\b/i.test(c0)}
+  /* several days for one thing: "monday and wednesday gym" */
+  let c=c0,extra=[],rel=0;const gg=gSpans(c0).find(x=>x.parts.length>1);
+  if(gg){extra=gg.parts.slice(1).map(x=>grabDate(c0.slice(x.i,x.j).replace(/[\u0002\u0003]/g,' ').replace(/^\s*(?:and\s+|on\s+)*(?:the\s+)?(\d)/i,'the $1'),nw).d).filter(Boolean);{let prev=grabDate(c0.slice(gg.parts[0].i,gg.parts[0].j),nw).d;extra=extra.map(d=>{if(prev&&d<prev&&(pd(prev)-pd(d))<7*864e5)d=dk(addD(pd(d),7));prev=d;return d})}const f=gg.parts[0];c=c0.slice(0,gg.i)+c0.slice(f.i,f.j)+c0.slice(gg.j)}
+  c=c.replace(/\u0002/g,',').replace(/\u0003/g,'and');
+  /* "the day after", "the night before": counted from the day said before it */
+  const rm=c.match(RELR);if(rm){if(!dSpans(c.replace(rm[0],' ')).length)rel=rm[2]?7:/before/i.test(rm[1])?-1:1;c=c.replace(rm[0],' ')}
+  const sp=dSpans(c),dlead=sp.length?LEADF.test(c.slice(0,sp[0].i)):false;
+  let r=classify(c,q,nw,mh);
+  if(!r){const g=grabDate(c,nw),tt=grabTime(g.s,c.toLowerCase());if((g.d||tt.t)&&!tidy(tt.s.replace(FILL,' ').replace(/[:,]/g,' '))){
+    /* "doctor 12/21 at 10:30 and 12/22 at 2": the same thing again */
+    const pv=[...out].reverse().find(x=>x.si==si&&['todo','plan','meal'].includes(x.k)),lastCl=!CL[ci+1]||CL[ci+1].si!=si;
+    if(pv&&(tt.t||lastCl)){const ds=g.d?[g.d,...extra]:[null];ds.forEach((d,i)=>out.push({...pv,d:d||pv.d,t:tt.t||pv.t,dx:!!d||pv.dx,src:c0+'@r'+i,more:undefined}));continue}
+    if(g.d)out.push({k:'hdr',ds:[g.d,...extra],si,wk:g.wk})}continue}
+  r.si=si;r.src=c0;r.dlead=dlead;if(rel){r.rel=rel;r.dx=false}
+  if((r.k=='todo'||r.k=='plan')&&r.txt)r.txt=ger(r.txt);
+  /* "I'm going with her" / "we're both going" just says who goes to the plan before it */
   const p=out[out.length-1];
+  if(p&&p.k=='plan'&&p.si==si&&/^(?:and\s+)?(?:i'?m|im|i am|i'?ll|ill|i will|we'?re both|we are both|we'?ll both|we both)\s+(?:going|go|coming|be there|joining)(?:\s+(?:with (?:her|him|\w+)|too|also|together|as well))?$/i.test(c.trim())){p.who='both';continue}
+  /* "on wednesday from 6-8pm too": the same thing again on another day */
+  if(p&&['todo','plan','meal'].includes(p.k)&&r.k=='todo'&&/^(?:too|as well|also|again|same(?: thing| time)?)$/i.test(r.txt)){out.push({...p,d:r.d,t:r.t||p.t,dx:r.dx,src:c0,more:undefined});continue}
+  /* not really a thing to add */
+  if(['todo','plan'].includes(r.k)&&/^(?:staying(?: in| home)?|stay(?: in| home)|doing nothing|do nothing|nothing|relaxing|relax|chilling|chill|resting|rest|sleeping in|sleep in|free|busy|lazy day)$/i.test(r.txt)){if(r.dx)out.push({k:'hdr',ds:[r.d],si});continue}
+  /* a reason before "so": "sun's out tomorrow so we're going to the beach" */
+  if(cause=='cause'&&r.k=='todo'&&!r.tx&&!VERBS.test(r.txt.split(/\s+/)[0])){if(r.dx)out.push({k:'hdr',ds:[r.d],si});continue}
+  if(cause=='after'&&r.k=='todo'&&!r.tx&&!VERBS.test(r.txt.split(/\s+/)[0]))continue;
+  /* "every day stretch and read before bed" */
+  if(r.k=='todo'&&!r.dx&&p&&p.k=='routine'&&p.si==si&&!cause){out.push({k:'routine',txt:r.txt,t:r.t,si,src:c0});continue}
+  if(extra.length&&['todo','plan','meal'].includes(r.k)){out.push(r);extra.forEach((d,i)=>out.push({...r,d,dx:true,src:c0+'@'+i}));continue}
   if(r.k=='groc'){const L2=r.list||[r.txt];L2.forEach((x,i)=>out.push({k:'groc',txt:x,si,src:c+'#'+i,dx:r.dx}));continue}
   if(r.k=='todo'&&!r.tx&&!VERBS.test(r.txt)){const fl=splitGroc(r.txt);if(fl&&(fl.length>1||(p&&p.k=='groc'&&p.si==si))){fl.forEach((x,i)=>out.push({k:'groc',txt:x,si,src:c+'#'+i}));continue}}
-  if(r.k=='todo'&&p&&p.k=='meal'&&p.si==si&&r.txt.split(/\s+/).length<=3&&!VERBS.test(r.txt)&&(r.dx&&r.d!=p.d)){out.push({k:'meal',txt:r.txt,d:r.d,dx:true,si,src:c});continue}
+  if(r.k=='todo'&&p&&p.k=='meal'&&p.si==si&&r.txt.split(/\s+/).length<=3&&!VERBS.test(r.txt)&&(r.dx&&r.d!=p.d)){out.push({k:'meal',txt:r.txt,d:r.d,dx:true,wk:r.wk,si,src:c});continue}
   if(r.frag&&p&&p.si==si&&p.k=='groc'&&!r.dx){out.push({k:'groc',txt:r.txt,si,src:c});continue}
-  if(r.frag&&p&&p.si==si&&!(r.dx&&p.dx&&r.d!=p.d)&&p.txt&&p.k!='note'&&p.k!='groc'){(p.more=p.more||[]).push(r.txt.toLowerCase());if(r.dx&&!p.dx){p.d=r.d;p.dx=true}continue}
+  if(r.frag&&p&&p.si==si&&!(r.dx&&p.dx&&r.d!=p.d)&&p.txt&&p.k!='note'&&p.k!='groc'&&p.k!='meal'&&!(r.dx&&r.dlead)){(p.more=p.more||[]).push(r.txt.toLowerCase());if(r.dx&&!p.dx){p.d=r.d;p.dx=true}continue}
   delete r.frag;out.push(r)}
  out.forEach(r=>{if(r.more){const a=[r.txt,...r.more];r.txt=a.length==2?a.join(' and '):a.slice(0,-1).join(', ')+' and '+a[a.length-1];delete r.more}});
- const sd={};out.forEach(r=>{if(r.dx&&r.d)(sd[r.si]=sd[r.si]||new Set()).add(r.d)});
- out.forEach(r=>{if(!r.dx&&['todo','plan','meal'].includes(r.k)&&sd[r.si]&&sd[r.si].size==1){r.d=[...sd[r.si]][0]}});
- out.forEach((r,i)=>{const o=ASKO[i+'|'+r.src];if(o&&r.txt){r.k=o;r.d=r.d||today();if(o=='plan'&&!r.who)r.who='both'}});
- const nm=[NM('a'),NM('b')].filter(Boolean);out.forEach(r=>{if(r.txt)nm.forEach(n=>{r.txt=r.txt.replace(new RegExp(`\\b${escRe(n)}\\b`,'gi'),n)})});
- return out.filter(r=>r.k=='heart'||r.k=='water'||r.k=='mood'||r.txt)}
+ /* days: a thing with no day takes the day said just before it ("monday dentist and gym");
+    a list that ends with a day ("call the bank and the pharmacy tomorrow") all takes that day */
+ const DKD=['todo','plan','meal'],sis=[...new Set(out.map(r=>r.si))].sort((a,b)=>a-b),fin=[];let carry=null,prevSi=0;
+ sis.forEach(si=>{const L=out.filter(r=>r.si==si);let last=(carry&&(prevSi==si-1)&&(cont[si]||carry.h))?carry.ds:null,lastD=null;const hdrOnly=L.every(r=>r.k=='hdr');
+  L.forEach((r,i)=>{
+   if(r.k=='hdr'){last=r.ds;lastD=pd(r.ds[0]);return}
+   if(!DKD.includes(r.k)){fin.push(r);return}
+   if(r.dx){/* "monday ... thursday ... friday": the days keep moving forward */
+    if(r.wk&&lastD&&r.d==today()&&lastD>pd(today()))r.d=dk(addD(pd(r.d),7));
+    last=[r.d];lastD=pd(r.d);fin.push(r);return}
+   if(r.rel){const b=last?last[0]:(L.slice(i+1).find(x=>DKD.includes(x.k)&&x.dx)||{}).d;r.d=dk(addD(pd(b||today()),r.rel));r.dx=true;last=[r.d];lastD=pd(r.d);fin.push(r);return}
+   if(last){r.d=last[0];fin.push(r);last.slice(1).forEach((d,j)=>fin.push({...r,d,dx:true,src:r.src+'@h'+j}));return}
+   const n=L.slice(i+1).find(x=>DKD.includes(x.k)&&(x.dx||x.k=='hdr'));if(n&&n.k!='hdr'&&!n.dlead)r.d=n.d;fin.push(r)});
+  const dl=[...L].reverse().find(r=>(DKD.includes(r.k)&&r.dx)||r.k=='hdr');if(dl){carry={ds:dl.ds||[dl.d],h:hdrOnly};prevSi=si}});
+ fin.forEach((r,i)=>{const o=ASKO[i+'|'+r.src];if(o&&r.txt){r.k=o;r.d=r.d||today();if(o=='plan'&&!r.who)r.who='both'}});
+ const nm=[NM('a'),NM('b')].filter(Boolean);fin.forEach(r=>{if(r.txt)nm.forEach(n=>{r.txt=r.txt.replace(new RegExp(`\\b${escRe(n)}\\b`,'gi'),n)});
+  /* names after "with" get a capital: "Dinner with Tom and Sara" */
+  if(r.txt&&r.k=='plan')r.txt=r.txt.replace(/\bwith ([a-z]+)(?: and ([a-z]+))?\b/g,(m,a,b)=>'with '+(COMMONW.test(a)?a:capf(a))+(b?' and '+(COMMONW.test(b)?b:capf(b)):''))});
+ return fin.filter(r=>r.k=='heart'||r.k=='water'||r.k=='mood'||r.txt)}
 const KCOL={todo:'#3d5ce0',routine:'#3d5ce0',plan:'#6a46e6',meal:'#b45309',groc:'#2f7a52',note:'#c8336a',water:'#1f6fae',mood:'#8a6508',heart:'#c8336a'};
 function kLabel(r){const when=(r.d?rel(r.d):'')+(r.t?' \u00b7 '+fmtT(r.t):'');
  return{todo:['Your day',when+(r.priv?' \u00b7 hidden from '+NM(THEM()):'')],routine:['Every day',r.t?fmtT(r.t):'Your daily list'],plan:['Plans',when+' \u00b7 '+(r.who=='both'?'Both of you':r.who==ME?'You':NM(r.who))],meal:['Dinner',when],groc:['Groceries',''],note:['Note to '+NM(THEM()),''],water:['Water','+'+r.n+' glass'+(r.n==1?'':'es')+' today'],mood:['Mood','Feeling '+(r.v||'').toLowerCase()+' today'],heart:['Heart','Send '+NM(THEM())+' a heart']}[r.k]}
 let OFF=new Set();
 function askPrev(){const box=$('askPrev');if(!box)return;const v=$('askIn').value;ASKR=interpret(v);ASKR.forEach((r,i)=>{r.off=OFF.has(i+'|'+r.src)});const go=$('askGo');
- if(!v.trim()){box.innerHTML=`<p class="lb" style="margin-top:16px">Try something like</p><div class="chips">${['Dinner Friday is tacos','We need eggs, milk and bread','Gym tomorrow at 6am','Date night Saturday at 7',`Tell ${NM(THEM())} good morning`,'I drank 2 glasses of water'].map(x=>`<button class="chip" data-act="askex" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;go.disabled=true;go.textContent='Add';return}
+ if(!v.trim()){box.innerHTML=`<p class="lb" style="margin-top:16px">Try something like</p><div class="chips">${['Monday dentist at 9, Wednesday date night at 7','Tacos Monday, pasta Tuesday','We need eggs, milk and bread','Gym Mon, Wed and Fri at 6am',`Tell ${NM(THEM())} good morning`,'I drank 2 glasses of water'].map(x=>`<button class="chip" data-act="askex" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;go.disabled=true;go.textContent='Add';return}
  box.innerHTML=ASKR.length?`<p class="lb" style="margin-top:16px">Here\u2019s where it goes</p><ul class="ls">${ASKR.map((r,i)=>{const[k,sub]=kLabel(r);const canMove=r.txt&&r.k!='routine';return`<li class="pv${r.off?' off':''}"><button class="dest" style="--k:${KCOL[r.k]}" ${canMove?`data-act="askk" data-i="${i}" aria-label="${esc(k)}. Tap to move it somewhere else"`:'disabled'}>${esc(k)}</button><div class="tx"><b>${esc(r.txt||'')}</b>${sub?`<small>${esc(sub)}</small>`:''}</div><button class="x" data-act="askoff" data-i="${i}" aria-label="${r.off?'Keep':'Skip'} this">${r.off?'\u21ba':'\u00d7'}</button></li>`}).join('')}</ul><p class="meta" style="margin:8px 0 0">Tap a label to move something. Tap \u00d7 to skip it.</p>`:`<p class="empty" style="margin-top:14px">Keep going. Add a day or time if it has one.</p>`;
  const n=ASKR.filter(r=>!r.off).length;go.disabled=!n;go.textContent=n?`Add ${n} thing${n==1?'':'s'}`:'Add'}
 let askFrom=null;
