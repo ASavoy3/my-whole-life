@@ -205,9 +205,9 @@ main.ho>*{animation:hand .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc
 .tlh{position:absolute;left:0;right:0;border-top:1px solid var(--line);height:0}.tlh span{position:absolute;top:-8px;left:0;width:40px;font-size:11px;color:var(--mute);text-align:right;background:var(--card);padding-right:4px}
 .tlnow{position:absolute;left:42px;right:0;height:2px;background:#e5484d;z-index:2}.tlnow::before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:#e5484d}
 .tle{position:absolute;border-radius:10px;padding:5px 8px;overflow:hidden;background:color-mix(in srgb,var(--ec) 16%,var(--card));border-left:4px solid var(--ec);display:flex;flex-direction:column;gap:1px;z-index:1;box-shadow:0 1px 3px rgb(0 0 0/.06)}
-.tle{cursor:pointer}.tle.sel,.adc.sel{box-shadow:0 0 0 2px var(--ec)}button.adc{border:0;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.tle{cursor:pointer}.tle.mv,.adc[data-mv]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.tle.mv{cursor:grab}.tle.drag{z-index:5;cursor:grabbing;box-shadow:0 8px 20px rgba(0,0,0,.22),0 0 0 2px var(--ec);opacity:.96;transition:none}.tle.drag .tlt{font-weight:700;color:var(--ink)}.tlrz{position:absolute;left:0;right:0;bottom:0;height:10px;cursor:ns-resize}.tlrz::after{content:'';position:absolute;right:10px;bottom:2px;width:22px;height:3px;border-radius:2px;background:var(--ec);opacity:.45}.tle.k-rout,.tle.k-item{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ec) 10%,var(--card)) 0 6px,color-mix(in srgb,var(--ec) 16%,var(--card)) 6px 12px);border-left-style:dashed}.rsub{font-weight:500;color:var(--mute);font-size:11px}.tlghost{position:fixed;z-index:60;pointer-events:none;box-shadow:0 8px 20px rgba(0,0,0,.25);white-space:nowrap;transition:opacity .15s}.tlghost.off{opacity:.6}.adc.tlift{opacity:.35}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.tlbar{flex-wrap:wrap}.tlbar .tx{min-width:60%}.tlhint{margin:0 0 6px;font-size:12px}.tlnudge{display:flex;flex-wrap:nowrap;gap:6px;margin-top:6px;align-items:center}.tlnudge .fld{flex:1;min-width:0;max-width:130px;padding:6px 8px}.tlnudge .btn{padding:6px 10px;font-size:13px}.rtime{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 10px}.rtime label{font-weight:600;font-size:14px}.rtime .meta{flex-basis:100%;font-size:12px}.tle.sel,.adc.sel{box-shadow:0 0 0 2px var(--ec)}button.adc{border:0;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .tlbar{scroll-margin-bottom:130px;display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--ec) 12%,var(--card));border-left:4px solid var(--ec)}.tlbar .tx{flex:1;display:grid}.tlbar small{color:var(--mute)}
-.tle.one{flex-direction:row;align-items:center;gap:6px;padding:2px 8px}.tle.one small::before{content:"\00b7 "}.tle b,.tle small{flex-shrink:0}.tle b{font-size:13px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tle small{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tle.one{flex-direction:row;align-items:center;gap:6px;padding:2px 8px}.tle.one small::before{content:"\00b7\00a0"}.tle b,.tle small{flex-shrink:0}.tle b{font-size:13px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tle small{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tle.td{border-left-style:dashed}.tle.olap{outline:2px solid light-dark(#e0a030,#c08a20);outline-offset:-2px}
 .btn.busy{opacity:.6;pointer-events:none}
 .navadd{position:relative;z-index:1;flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--me);color:#fff;display:grid;place-items:center;margin-left:4px;padding:0}.navadd svg{width:22px;height:22px}
@@ -303,8 +303,9 @@ const unlog=key=>DB.del(SP+'/acts/'+ME+'_'+key);
 const seedList=()=>[['','Move for 20 minutes'],['12:30','Lunch break'],['','10-minute tidy'],['','Read for 15 minutes']].map(([t,txt])=>({id:uid(6),t,txt}));
 
 /* ---------- rendering ---------- */
+let tlDrag=null,tlHold=null,tlDirty=false;
 let rq=0;const R=()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;render()})};
-function render(){const m=$('main'),a=document.activeElement;let keep=null;
+function render(){if(tlDrag){tlDirty=true;return}const m=$('main'),a=document.activeElement;let keep=null;
  if(a&&a.id&&m.contains(a)&&/INPUT|TEXTAREA/.test(a.tagName))keep={id:a.id,v:a.value,s:a.selectionStart,e:a.selectionEnd};
  const drafts={};m.querySelectorAll('form input[id]').forEach(i=>{drafts[i.id]=i.value});
  const ready=D.space!==undefined&&!(D.space===null&&D.spaceCache);
@@ -623,26 +624,86 @@ function addSaved(p,id,amt){const S=mDoc(p).save||[],g=S.find(x=>x.id==id);if(!g
 let pview='time',pdayKey='',pdUn=[],tlSel=null;
 function subPlanDay(){if(pview!='time'||!DB||!SP)return;const k=planSel;if(k==pdayKey)return;pdayKey=k;pdUn.forEach(f=>f&&f());D.pday={a:{},b:{}};pdUn=['a','b'].map(q=>DB.onDoc(`${SP}/days/${q}_${k}`,d=>{D.pday[q]=d||{};R()}))}
 const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
-function dayEvents(k){const ev=[];D.plans.filter(p=>p.d==k).forEach(p=>ev.push({id:'p'+p.id,txt:p.txt,t:p.t,e:p.e,who:p.who||'both',kind:'plan'}));
- ['a','b'].forEach(q=>{const x=(D.pday&&D.pday[q]&&D.pday[q].extra)||{};Object.entries(x).forEach(([id,v])=>{if(!v||!v.txt||(v.priv&&q!=ME))return;ev.push({id:'x'+q+id,txt:v.txt,t:v.t||'',e:v.e,who:q,kind:'todo'})})});return ev}
-function vTimeline(k){subPlanDay();const ev=dayEvents(k),timed=ev.filter(x=>x.t),all=ev.filter(x=>!x.t);
- timed.forEach(x=>{x.s=mins(x.t);let f=x.e?mins(x.e):x.s+60;if(x.e&&f<=x.s)f+=1440;x.f=Math.min(f,1440);x.vf=Math.max(x.f,x.s+35)});timed.sort((a,b)=>a.s-b.s||b.f-a.f);
+const hhmm=m=>{m=((Math.round(m)%1440)+1440)%1440;return p2(Math.floor(m/60))+':'+p2(m%60)};
+/* routine times: when each of your routines usually happens (move them on the timeline) */
+const RDEF={morning:['07:00',30],night:['21:30',30]};
+const rTime=(p,part)=>{const m=D.me[p]||{};return[(m.rtime&&m.rtime[part])||RDEF[part][0],(m.rdur&&m.rdur[part])||RDEF[part][1]]};
+/* everything that goes on a day's timeline. mv = what it is, so it can be moved */
+function dayEvents(k){const ev=[];D.plans.filter(p=>p.d==k).forEach(p=>ev.push({sel:'plan:'+p.id,mv:'plan',rid:p.id,txt:p.txt,t:p.t,e:p.e,who:p.who||'both',kind:'plan',own:true}));
+ ['a','b'].forEach(q=>{const x=(D.pday&&D.pday[q]&&D.pday[q].extra)||{};Object.entries(x).forEach(([id,v])=>{if(!v||!v.txt||(v.priv&&q!=ME))return;ev.push({sel:(q==ME?'todo:':'ptodo:')+id,mv:q==ME?'todo':'',rid:id,txt:v.txt,t:v.t||'',e:v.e,who:q,kind:'todo',own:q==ME})})});
+ /* my routines and timed daily list, on every day */
+ ['morning','night'].forEach(part=>{const[t,dur]=rTime(ME,part),it=rItems(ME,part),rc=k==sel?((D.day[ME]||{}).rchecks||{}):((D.pday&&D.pday[ME]&&D.pday[ME].rchecks)||{}),dn=it.filter(i=>rc[i.id]).length;ev.push({sel:'rout:'+part,mv:'rout',rid:part,txt:(part=='morning'?'Morning':'Night')+' routine',sub:it.length?`${dn}/${it.length}`:'',t,e:hhmm(mins(t)+dur),who:ME,kind:'rout',own:true})});
+ myItems().forEach(it=>{if(it.t)ev.push({sel:'item:'+it.id,mv:'item',rid:it.id,txt:it.txt,t:it.t,e:it.e||'',who:ME,kind:'item',own:true})});
+ return ev}
+const TLH=44,SNAP=15;let tlRange=[7,22];
+function vTimeline(k){subPlanDay();const ev=dayEvents(k),timed=ev.filter(x=>x.t),all=ev.filter(x=>!x.t),real=ev.filter(x=>x.kind=='plan'||x.kind=='todo');
+ timed.forEach(x=>{x.s=mins(x.t);let f=x.e?mins(x.e):x.s+60;if(x.e&&f<=x.s)f+=1440;x.F=f;x.f=Math.min(f,1440);x.vf=Math.max(x.f,x.s+40)});timed.sort((a,b)=>a.s-b.s||b.f-a.f);
  /* lay out: things that overlap on screen share the width; short ones get a little room so they stay readable */
  const groups=[];let g=null;timed.forEach(x=>{if(!g||x.s>=g.end){g={items:[],end:0,cols:[]};groups.push(g)}let c=g.cols.findIndex(f=>f<=x.s);if(c<0){c=g.cols.length;g.cols.push(0)}g.cols[c]=x.vf;x.col=c;g.items.push(x);g.end=Math.max(g.end,x.vf)});
  groups.forEach(g=>g.items.forEach(x=>x.n=g.cols.length));
- /* real overlaps only: when they start and how many at once */
- const pts=[];timed.forEach(x=>{pts.push([x.s,1,x],[x.f,-1,x])});pts.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);let cur=0,clash=[],run=null;
+ /* real overlaps only (plans and to-dos, not your own routines): when they start and how many at once */
+ const rt=timed.filter(x=>x.kind=='plan'||x.kind=='todo'),pts=[];rt.forEach(x=>{pts.push([x.s,1],[x.f,-1])});pts.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);let cur=0,clash=[],run=null;
  pts.forEach(([t,d])=>{cur+=d;if(cur>=2){if(!run){run={at:t,n:cur};clash.push(run)}else run.n=Math.max(run.n,cur)}else run=null});
- timed.forEach(x=>{x.ov=timed.some(y=>y!==x&&y.s<x.f&&x.s<y.f)});
- const H=42;let h0=Math.max(0,Math.min(...timed.map(x=>Math.floor(x.s/60)))-1),h1=Math.min(24,Math.max(...timed.map(x=>Math.ceil(x.vf/60)))+1);if(h1-h0<5){h0=Math.max(0,h1-5);h1=Math.max(h1,h0+5)}const now=new Date(),nm=now.getHours()*60+now.getMinutes();
+ timed.forEach(x=>{x.ov=(x.kind=='plan'||x.kind=='todo')&&rt.some(y=>y!==x&&y.s<x.f&&x.s<y.f)});
+ const H=TLH;let h0=Math.max(0,Math.min(6,...timed.map(x=>Math.floor(x.s/60)))),h1=Math.min(24,Math.max(24,...timed.map(x=>Math.ceil(x.vf/60))));tlRange=[h0,h1];
+ const now=new Date(),nm=now.getHours()*60+now.getMinutes();
  const color=w=>w=='both'?'#6a46e6':COL[w]||COL[ME],label=w=>w=='both'?'Both of you':w==ME?'You':NM(w);
+ const S=tlSel&&ev.find(x=>x.sel==tlSel);
  return`${clash.length?`<p class="clash" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>${clash.map(c=>`${c.n} things overlap at ${fmtT(p2(Math.floor(c.at/60)%24)+':'+p2(c.at%60))}`).join('; ')}</p>`:''}
- ${all.length?`<div class="allday"><span class="meta">Any time</span>${all.map(x=>{const pid=x.kind=='plan'?x.id.slice(1):'';return pid?`<button class="adc${pid==tlSel?' sel':''}" style="--ec:${color(x.who)}" data-act="tlsel" data-id="${pid}">${esc(x.txt)}</button>`:`<span class="adc" style="--ec:${color(x.who)}">${esc(x.txt)}</span>`}).join('')}</div>`:''}
- ${!ev.length?`<p class="empty">Nothing planned. Tap + Add, or use the + below and just say it.</p>`:''}
- ${timed.length?`<div class="tl" style="height:${(h1-h0)*H}px" role="list" aria-label="Day timeline">${Array.from({length:h1-h0},(_,i)=>`<div class="tlh" style="top:${i*H}px" aria-hidden="true"><span>${fmtT(p2((h0+i)%24)+':00').replace(':00','')}</span></div>`).join('')}
+ ${all.length?`<div class="allday"><span class="meta">Any time</span>${all.map(x=>x.own?`<button class="adc${x.sel==tlSel?' sel':''}" style="--ec:${color(x.who)}" data-act="tlsel" data-id="${x.sel}" data-mv="${x.mv}" data-rid="${x.rid}" aria-label="${esc(x.txt)}, any time. Drag onto the timeline to give it a time, or tap to pick one.">${esc(x.txt)}</button>`:`<span class="adc" style="--ec:${color(x.who)}">${esc(x.txt)}</span>`).join('')}</div>`:''}
+ ${!real.length?`<p class="empty" style="margin:0 0 8px">Nothing planned. Tap + Add, or use the + below and just say it.</p>`:''}
+ <p class="meta tlhint">Hold and drag to move. Drag the bottom edge to change how long.</p>
+ <div class="tl" style="height:${(h1-h0)*H}px" role="list" aria-label="Day timeline" data-h0="${h0}" data-h1="${h1}">${Array.from({length:h1-h0},(_,i)=>`<div class="tlh" style="top:${i*H}px" aria-hidden="true"><span>${fmtT(p2((h0+i)%24)+':00').replace(':00','')}</span></div>`).join('')}
   ${k==today()&&nm>=h0*60&&nm<=h1*60?`<div class="tlnow" style="top:${(nm-h0*60)/60*H}px" aria-hidden="true"></div>`:''}
-  ${timed.map(x=>{const top=(x.s-h0*60)/60*H,ht=Math.max((x.f-x.s)/60*H-3,(x.vf-x.s)/60*H-3),w=100/x.n,one=x.f-x.s<50;const pid=x.kind=='plan'?x.id.slice(1):'';return`<div class="tle${x.kind=='todo'?' td':''}${x.ov?' olap':''}${one?' one':''}${pid&&pid==tlSel?' sel':''}" role="listitem"${pid?` tabindex="0" data-act="tlsel" data-id="${pid}"`:''} style="top:${top}px;height:${ht}px;left:calc(46px + (100% - 50px) * ${x.col*w/100});width:calc((100% - 50px) * ${w/100} - 3px);--ec:${color(x.who)}" aria-label="${esc(x.txt)}, ${fmtT(x.t)}${x.e?' to '+fmtT(x.e):''}, ${esc(label(x.who))}${x.ov?', overlaps':''}"><b>${esc(x.txt)}</b><small>${fmtT(x.t)}${x.e?'\u2013'+fmtT(x.e):''} \u00b7 ${esc(label(x.who))}</small></div>`}).join('')}</div>`:''}${(()=>{const p=tlSel&&D.plans.find(z=>z.id==tlSel&&z.d==k);if(!p)return'';return`<div class="tlbar" style="--ec:${color(p.who||'both')}"><div class="tx"><b>${esc(p.txt)}</b><small>${p.t?fmtT(p.t)+(p.e?'\u2013'+fmtT(p.e):''):'Any time'} \u00b7 ${esc(label(p.who||'both'))} \u00b7 added by ${p.by==ME?'you':esc(NM(p.by))}</small></div><button class="btn lt" data-act="pdel" data-id="${p.id}">Delete</button><button class="x" data-act="tlsel" data-id="${p.id}" aria-label="Close">\u00d7</button></div>`})()}`}
-
+  ${timed.map(x=>{const top=(x.s-h0*60)/60*H,ht=Math.max((x.f-x.s)/60*H-3,(x.vf-x.s)/60*H-3),w=100/x.n,one=x.f-x.s<50;return`<div class="tle k-${x.kind}${x.ov?' olap':''}${one?' one':''}${x.sel==tlSel?' sel':''}${x.own&&x.mv?' mv':''}" role="listitem" tabindex="0" data-act="tlsel" data-id="${x.sel}"${x.own&&x.mv?` data-mv="${x.mv}" data-rid="${x.rid}" data-s="${x.s}" data-f="${x.F}" data-e="${x.e?1:0}"`:''} style="top:${top}px;height:${ht}px;left:calc(46px + (100% - 50px) * ${x.col*w/100});width:calc((100% - 50px) * ${w/100} - 3px);--ec:${color(x.who)}" aria-label="${esc(x.txt)}, ${fmtT(x.t)}${x.e?' to '+fmtT(x.e):''}, ${esc(label(x.who))}${x.ov?', overlaps':''}"><b>${esc(x.txt)}${x.sub?` <span class="rsub">${x.sub}</span>`:''}</b><small class="tlt">${fmtT(x.t)}${x.e?'\u2013'+fmtT(x.e):''}${x.kind=='plan'||x.kind=='todo'?' \u00b7 '+esc(label(x.who)):''}</small>${x.own&&x.mv?'<span class="tlrz" aria-hidden="true"></span>':''}</div>`}).join('')}</div>
+ ${S?`<div class="tlbar" style="--ec:${color(S.who)}"><div class="tx"><b>${esc(S.txt)}</b><small>${S.t?fmtT(S.t)+(S.e?'\u2013'+fmtT(S.e):''):'Any time'} \u00b7 ${esc(label(S.who))}${S.kind=='plan'?(()=>{const p=D.plans.find(z=>z.id==S.rid);return p?' \u00b7 added by '+(p.by==ME?'you':esc(NM(p.by))):''})():''}</small>
+  ${S.own&&S.mv?`<div class="tlnudge">${S.t?`<button class="btn lt" data-act="tlnudge" data-v="-${SNAP}" aria-label="Move ${SNAP} minutes earlier">\u2212${SNAP} min</button><button class="btn lt" data-act="tlnudge" data-v="${SNAP}" aria-label="Move ${SNAP} minutes later">+${SNAP} min</button>`:''}<input class="fld tltime" id="tltime" type="time" value="${S.t||''}" aria-label="Time for ${esc(S.txt)}"></div>`:''}</div>
+  ${S.kind=='plan'?`<button class="btn lt" data-act="pdel" data-id="${S.rid}">Delete</button>`:''}<button class="x" data-act="tlsel" data-id="${S.sel}" aria-label="Close">\u00d7</button></div>`:''}`}
+/* save a new time for something on the timeline (s and f are minutes from midnight; f may go past midnight, or be null for "no end") */
+function tlMove(mv,rid,s,f,quiet){const k=planSel;s=Math.max(0,Math.min(1440-SNAP,s));const t=hhmm(s),e=f!=null&&f>s?hhmm(f):'';let undo=null,name='',every='';
+ if(mv=='plan'){const p=D.plans.find(x=>x.id==rid);if(!p)return;name=p.txt;const old={t:p.t||'',e:p.e||''};D.plans=D.plans.map(x=>x.id==rid?{...x,t,e}:x);W('plans/'+rid,{t,e});undo=()=>{D.plans=D.plans.map(x=>x.id==rid?{...x,...old}:x);W('plans/'+rid,old);R()}}
+ else if(mv=='todo'){const ex=((D.pday[ME]||{}).extra||{})[rid]||((D.day[ME]||{}).extra||{})[rid];if(!ex)return;name=ex.txt;const old={t:ex.t||'',e:ex.e||''},put=v=>{D.pday[ME]={...(D.pday[ME]||{}),extra:{...((D.pday[ME]||{}).extra||{}),[rid]:{...ex,...v}}};if(k==sel)D.day[ME]={...(D.day[ME]||{}),extra:{...((D.day[ME]||{}).extra||{}),[rid]:{...ex,...v}}};W(`days/${ME}_${k}`,{extra:{[rid]:{...ex,...v}},d:k})};put({t,e});undo=()=>{put(old);R()}}
+ else if(mv=='rout'){const[ot,od]=rTime(ME,rid),dur=f!=null?Math.max(5,f-s):od;name=(rid=='morning'?'Morning':'Night')+' routine';every=' every day';const set=(tt,dd)=>{const m=D.me[ME]||{};D.me[ME]={...m,rtime:{...(m.rtime||{}),[rid]:tt},rdur:{...(m.rdur||{}),[rid]:dd}};W('me/'+ME,{rtime:{[rid]:tt},rdur:{[rid]:dd}})};set(t,dur);undo=()=>{set(ot,od);R()}}
+ else if(mv=='item'){const items=myItems(),it=items.find(x=>x.id==rid);if(!it)return;name=it.txt;every=' every day';const old={t:it.t||'',e:it.e||''};saveItems(items.map(x=>x.id==rid?{...x,t,e}:x));undo=()=>{saveItems(myItems().map(x=>x.id==rid?{...x,...old}:x));R()}}
+ R();const msg=`${name} \u2192 ${fmtT(t)}${e?'\u2013'+fmtT(e):''}${every}`;tlSay(msg);if(!quiet&&undo)toast(msg,{undo,done:'Undone'})}
+/* shift something by v minutes, keeping its length (keyboard, ±15 buttons) */
+function tlShift(id,v){const x=dayEvents(planSel).find(z=>z.sel==id);if(!x||!x.t||!x.mv||!x.own)return;const s=mins(x.t);let f=x.e?mins(x.e):null;if(f!=null&&f<=s)f+=1440;
+ const ns=Math.max(0,Math.min(1440-SNAP,s+v)),d=ns-s;if(!d)return;tlMove(x.mv,x.rid,ns,f!=null?f+d:null,true)}
+function tlSay(m){let n=$('tlLive');if(!n){n=document.createElement('div');n.id='tlLive';n.className='sr';n.setAttribute('aria-live','polite');document.body.append(n)}n.textContent='';setTimeout(()=>n.textContent=m,30)}
+/* drag on the timeline: press and move (mouse) or hold then move (touch); bottom edge resizes; "Any time" chips drop onto it */
+function tlStart(e){const rz=e.target.closest('.tlrz'),el=e.target.closest('.tle.mv, .adc[data-mv]');if(!el||e.button>0||tlDrag)return;
+ const go=()=>{tlHold=null;const tl=document.querySelector('.tl');if(!tl)return;const chip=el.classList.contains('adc'),s=+el.dataset.s||0,f=+el.dataset.f||0,r=tl.getBoundingClientRect();
+  tlDrag={el,chip,mode:rz?'size':'move',mv:el.dataset.mv,rid:el.dataset.rid,sel:el.dataset.id,s,f,hasEnd:el.dataset.e=='1',off:e.clientY-r.top,x0:e.clientX,y0:e.clientY,cx:e.clientX,cy:e.clientY,id:e.pointerId,moved:false,ns:s,nf:f,h0:+tl.dataset.h0,h1:+tl.dataset.h1,touch:e.pointerType!='mouse'};
+  if(chip){const gh=el.cloneNode(true);gh.className='adc tlghost';gh.removeAttribute('data-act');gh.style.setProperty('--ec',el.style.getPropertyValue('--ec'));document.body.append(gh);tlDrag.gh=gh;el.classList.add('tlift');tlGhost(e.clientX,e.clientY)}
+  else el.classList.add('drag');try{el.setPointerCapture(e.pointerId)}catch(_){}try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}};
+ if(e.pointerType=='mouse'){e.preventDefault();tlHold={x:e.clientX,y:e.clientY,go,mouse:true,id:e.pointerId};return}
+ tlHold={x:e.clientX,y:e.clientY,go,id:e.pointerId,timer:setTimeout(go,260)}}
+function tlGhost(x,y){const g=tlDrag.gh,w=g.offsetWidth;g.style.left=Math.max(6,Math.min(innerWidth-w-6,x-w/2))+'px';g.style.top=(y-(tlDrag.touch?64:34))+'px'}
+function tlFind(){const D0=tlDrag;if(D0.el.isConnected)return D0.el;const n=document.querySelector(D0.chip?`.adc[data-id="${D0.sel}"]`:`.tle[data-id="${D0.sel}"]`);if(n){D0.el=n;n.classList.add(D0.chip?'tlift':'drag')}return D0.el}
+function tlUpdate(){const D0=tlDrag;if(!D0)return;const tl=document.querySelector('.tl');if(!tl)return;const r=tl.getBoundingClientRect(),el=tlFind();
+ if(D0.chip){tlGhost(D0.cx,D0.cy);const inside=D0.cy>r.top&&D0.cy<r.bottom&&D0.cx>r.left&&D0.cx<r.right;const base=D0.el.textContent.trim();
+  if(inside){const m=Math.max(D0.h0*60,Math.min(D0.h1*60-SNAP,Math.round(((D0.cy-r.top)/TLH*60+D0.h0*60)/SNAP)*SNAP));D0.ns=m;D0.gh.textContent=base+' \u00b7 '+fmtT(hhmm(m));D0.gh.classList.remove('off')}else{D0.ns=null;D0.gh.textContent=base;D0.gh.classList.add('off')}return}
+ const dm=Math.round(((D0.cy-r.top)-D0.off)/TLH*60/SNAP)*SNAP;
+ if(D0.mode=='move'){const len=D0.f-D0.s,ns=Math.max(D0.h0*60,Math.min(D0.h1*60-SNAP,D0.s+dm));D0.ns=ns;D0.nf=ns+len;el.style.top=((ns-D0.h0*60)/60*TLH)+'px'}
+ else{const nf=Math.max(D0.s+SNAP,Math.min(D0.s+1440,Math.max(D0.f,D0.h1*60)+(D0.f>D0.h1*60?600:0),D0.f+dm));D0.ns=D0.s;D0.nf=nf;el.style.height=Math.max(20,(nf-D0.s)/60*TLH-3)+'px'}
+ const lab=el.querySelector('.tlt'),end=D0.mode=='size'||D0.hasEnd;if(lab)lab.textContent=fmtT(hhmm(D0.ns))+(end?'\u2013'+fmtT(hhmm(D0.nf)):'')}
+/* keep the page scrolling while you hold near the top or bottom of the screen */
+let tlScr=0;function tlAuto(){const D0=tlDrag;if(!D0){tlScr=0;return}if(!D0.moved||Math.abs(D0.cy-D0.y0)<30){tlScr=requestAnimationFrame(tlAuto);return}const nav=$('nav'),bot=nav&&!nav.hidden?nav.getBoundingClientRect().top:innerHeight,top=50;let v=0;
+ if(D0.cy>bot-50)v=Math.min(14,(D0.cy-(bot-50))/4+3);else if(D0.cy<top)v=-Math.min(14,(top-D0.cy)/4+3);
+ if(v){const y=scrollY;scrollBy(0,v);if(scrollY!=y)tlUpdate()}tlScr=requestAnimationFrame(tlAuto)}
+function tlMoveEv(e){if(tlHold&&!tlDrag){if(e.pointerId!=tlHold.id)return;const d=Math.hypot(e.clientX-tlHold.x,e.clientY-tlHold.y);if(tlHold.mouse&&d>4)tlHold.go();else if(!tlHold.mouse&&d>8){clearTimeout(tlHold.timer);tlHold=null}if(!tlDrag)return}
+ if(!tlDrag||e.pointerId!=tlDrag.id)return;e.preventDefault();const D0=tlDrag;D0.cx=e.clientX;D0.cy=e.clientY;D0.moved=D0.moved||Math.abs(e.clientY-D0.y0)>3||Math.abs(e.clientX-D0.x0)>3;if(!tlScr)tlScr=requestAnimationFrame(tlAuto);tlUpdate()}
+function tlStop(){const D0=tlDrag;tlDrag=null;cancelAnimationFrame(tlScr);tlScr=0;if(D0){D0.el.classList.remove('drag','tlift');if(D0.gh)D0.gh.remove()}if(tlDirty){tlDirty=false;R()}return D0}
+function tlEnd(e){if(tlHold&&!tlDrag){if(e.pointerId!=null&&e.pointerId!=tlHold.id)return;clearTimeout(tlHold.timer);tlHold=null;return}if(!tlDrag||(e.pointerId!=null&&e.pointerId!=tlDrag.id))return;const D0=tlStop();
+ if(e.type=='pointercancel'||!D0.moved){if(D0.chip&&!D0.moved)return;R();return}
+ swallow=true;setTimeout(()=>swallow=false,80);
+ if(D0.chip){if(D0.ns==null){R();return}tlMove(D0.mv,D0.rid,D0.ns,D0.mv=='rout'?null:D0.ns+60);return}
+ if(D0.ns==D0.s&&D0.nf==D0.f){R();return}
+ tlMove(D0.mv,D0.rid,D0.ns,D0.mode=='size'||D0.hasEnd||D0.mv=='rout'?D0.nf:null)}
+document.addEventListener('pointerdown',tlStart);document.addEventListener('pointermove',tlMoveEv,{passive:false});document.addEventListener('pointerup',tlEnd);document.addEventListener('pointercancel',tlEnd);
+document.addEventListener('touchmove',e=>{if(tlDrag)e.preventDefault()},{passive:false});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&tlDrag){e.stopImmediatePropagation();tlStop();R();tlSay('Move cancelled')}},true);
+document.addEventListener('contextmenu',e=>{if(tlDrag||tlHold&&e.target.closest('.tle.mv,.adc[data-mv]'))e.preventDefault()});
 /* ---------- glide, odometer, ring, decode ---------- */
 const GP={},OV={},RV={};
 function glideAll(){document.querySelectorAll('[data-glide]').forEach(g=>{let p=g.querySelector(':scope>.glider');if(!p){p=document.createElement('span');p.className='glider';p.setAttribute('aria-hidden','true');g.prepend(p)}
@@ -747,10 +808,10 @@ let rpart=null;const rPart=()=>rpart||(new Date().getHours()<15?'morning':'night
 const rItems=(p,part)=>{const v=D.me[p]&&D.me[p][part];return Array.isArray(v)?v:RSEED[part].map((txt,i)=>({id:'r'+part[0]+i,txt}))};
 function saveRoutine(part,items){D.me[ME]={...(D.me[ME]||{}),[part]:items};W('me/'+ME,{[part]:items})}
 function vRoutine(p){const mine=p==ME,part=rPart(),items=rItems(p,part),rc=(D.day[p]||{}).rchecks||{},done=items.filter(i=>rc[i.id]).length;
- const body=E.rout&&mine?`<div class="eb">${items.map(it=>`<div class="erow"><input class="fld" id="r-${it.id}" data-rf="${part}" data-id="${it.id}" value="${esc(it.txt)}" aria-label="Step"><button class="x" data-act="rdel" data-id="${it.id}" aria-label="Delete ${esc(it.txt)}">\u00d7</button></div>`).join('')}</div>
+ const body=E.rout&&mine?`<div class="rtime"><label for="rt-${part}">Usually at</label><input class="fld f-t" id="rt-${part}" type="time" data-rt="${part}" value="${rTime(ME,part)[0]}"><span class="meta">You can also drag it on the Plans timeline.</span></div><div class="eb">${items.map(it=>`<div class="erow"><button class="grip" type="button" data-id="${it.id}" data-rl="${part}" aria-label="Move ${esc(it.txt)}. Drag, or use the arrow keys.">${GRIP}</button><input class="fld" id="r-${it.id}" data-rf="${part}" data-id="${it.id}" value="${esc(it.txt)}" aria-label="Step"><button class="x" data-act="rdel" data-id="${it.id}" aria-label="Delete ${esc(it.txt)}">\u00d7</button></div>`).join('')}</div>
   <form class="add" id="routf"><input class="fld" id="routIn" name="txt" placeholder="Add to your ${part} routine" aria-label="Add a step" autocomplete="off"><button class="btn">Add</button></form>`
   :items.length?`<ul class="ls">${items.map(it=>{const on=!!rc[it.id];return`<li class="row${on?' done':''}"${mine?` data-tg="rt" data-id="${it.id}"`:''}>${mine?`<span class="sbg" aria-hidden="true"><span class="dn">${on?'Undo':'Done'}</span><span class="dl"></span></span>`:''}<div class="fg">${mine?`<button class="ck${on?' on':''}" data-act="rtg" data-id="${it.id}" aria-pressed="${on}" aria-label="${esc(it.txt)}">${CHK}</button>`:`<span class="ck${on?' on':''}" aria-hidden="true">${CHK}</span>`}<div class="tx"><b>${esc(it.txt)}</b></div></div></li>`}).join('')}</ul>`:`<p class="empty">No steps yet.</p>`;
- return`<section class="card" style="--c:${COL[p]}"><div class="ch"><h2>${mine?'Routines':esc(NM(p))+'\u2019s routines'}</h2><span class="meta">${done} of ${items.length}${sel==today()?'':' \u00b7 '+rel(sel)}</span></div>
+ return`<section class="card" style="--c:${COL[p]}"><div class="ch"><h2>${mine?'Routines':esc(NM(p))+'\u2019s routines'}</h2><span class="meta">${fmtT(rTime(p,part)[0])} \u00b7 ${done} of ${items.length}${sel==today()?'':' \u00b7 '+rel(sel)}</span></div>
  <div class="seg rseg" data-glide="rseg" role="group" aria-label="Which routine"><button data-act="rpart" data-v="morning" aria-pressed="${part=='morning'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>Morning</button><button data-act="rpart" data-v="night" aria-pressed="${part=='night'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Night</button></div>
  <div class="cbar" role="progressbar" aria-label="${part} routine done" aria-valuemin="0" aria-valuemax="${items.length}" aria-valuenow="${done}"><i style="width:${items.length?done/items.length*100:0}%;background:${COL[p]}"></i></div>
  ${body}
@@ -809,6 +870,7 @@ document.addEventListener('click',e=>{
  case'svdel':{const p=mP(),a=[...(mDoc(p).save||[])],i=a.findIndex(x=>x.id==Dt.id);if(i<0)return;const g=a.splice(i,1)[0];saveMoney(p,{save:a});R();toast(`Deleted \u201c${g.name}\u201d`,{undo:()=>{const b=[...(mDoc(p).save||[])];b.splice(i,0,g);saveMoney(p,{save:b});R()}});return}
  case'tlsel':tlSel=tlSel==Dt.id?null:Dt.id;pendFocus=`[data-act=tlsel][data-id="${Dt.id}"]`;R();if(tlSel)setTimeout(()=>{const bar=document.querySelector('.tlbar');bar&&bar.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'})},30);return;
  case'rpart':rpart=Dt.v;E.rout=false;pendFocus=`[data-act=rpart][data-v="${Dt.v}"]`;R();return;
+ case'tlnudge':tlShift(tlSel,+Dt.v);pendFocus=`[data-act=tlnudge][data-v="${Dt.v}"]`;R();return;
  case'red':E.rout=!E.rout;R();if(E.rout)setTimeout(()=>{const n=$('routIn');n&&n.focus({preventScroll:true})},30);return;
  case'rdel':{const part=rPart(),a=[...rItems(ME,part)],i=a.findIndex(x=>x.id==Dt.id);if(i<0)return;const it=a[i];collapse(b.closest('.erow')).then(()=>{a.splice(i,1);saveRoutine(part,a);R();toast(`Removed \u201c${it.txt}\u201d`,{undo:()=>{const c=[...rItems(ME,part)];if(!c.some(x=>x.id==it.id)){c.splice(Math.min(i,c.length),0,it);saveRoutine(part,c);R()}}})});return}
  case'ctg':tgClean(Dt.id);pendFocus=`[data-act=ctg][data-id="${Dt.id}"]`;after();return;
@@ -873,6 +935,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
 document.addEventListener('input',e=>{if(e.target.id=='askIn')askPrev()});
 $('photoIn').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';addPhoto(f)});
 document.addEventListener('change',e=>{const t=e.target,Dt=t.dataset;
+ if(t.classList.contains('tltime')||Dt.rt){setTimeout(()=>{if(document.activeElement!==t)tlTimeCommit(t)},0);return}
  if(Dt.meal){const k=Dt.meal,val=t.value.trim(),old=(D.meals[k]||{}).dinner||'';if(val==old)return;D.meals[k]={dinner:val,by:ME};W('meals/'+k,{dinner:val,by:ME,at:Date.now()});if(val)log(`planned dinner for ${rel(k)}: ${val}`,'meal','meal_'+k);else unlog('meal_'+k);R();return}
  if(Dt.pf){if(Dt.pf=='name'){const nv=t.value.trim();if(nv)savePets(petList().map(x=>x.id==Dt.id?{...x,name:nv}:x))}else if(Dt.pf=='bath'&&t.value){const old=(D.baths||{})[Dt.id]||{};const val={d:t.value,by:old.by||ME,at:Date.now()};D.baths={...(D.baths||{}),[Dt.id]:val};W('pets/baths',{[Dt.id]:val})}return}
  if(Dt.rf){const part=Dt.rf,a=rItems(ME,part).map(x=>x.id==Dt.id?{...x,txt:t.value.trim()||x.txt}:x);saveRoutine(part,a);return}
@@ -880,15 +943,21 @@ document.addEventListener('change',e=>{const t=e.target,Dt=t.dataset;
  if(Dt.ef){const items=myItems(),it=items.find(x=>x.id==Dt.id);if(!it)return;it[Dt.ef]=t.value;saveItems(items);return}
  if(Dt.name){const val=t.value.trim();if(!val)return;DB.set(SP,{people:{[Dt.name]:{name:val}}});return}
 });
+function tlTimeCommit(t){if(!t.value||t.value===t.defaultValue)return;t.defaultValue=t.value;const s=mins(t.value);
+ if(t.dataset.rt){tlMove('rout',t.dataset.rt,s,s+rTime(ME,t.dataset.rt)[1]);return}
+ const x=dayEvents(planSel).find(z=>z.sel==tlSel);if(!x)return;let f=null;if(x.t){const a=mins(x.t);let b=x.e?mins(x.e):null;if(b!=null&&b<=a)b+=1440;if(b!=null)f=s+(b-a)}tlMove(x.mv,x.rid,s,f)}
+document.addEventListener('focusout',e=>{const t=e.target;if(t.classList&&(t.classList.contains('tltime')||(t.dataset&&t.dataset.rt)))setTimeout(()=>{if(document.activeElement!==t)tlTimeCommit(t)},0)});
 document.addEventListener('keydown',e=>{const t=e.target;
+ if(e.key=='Enter'&&t.classList&&(t.classList.contains('tltime')||(t.dataset&&t.dataset.rt))){e.preventDefault();tlTimeCommit(t);return}
  if(t.dataset&&t.dataset.act=='pday'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key)){e.preventDefault();const x=pd(t.dataset.d),n={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7,Home:-x.getDay(),End:6-x.getDay()}[e.key];pickDay(dk(addD(x,n)));return}
+ if(t.classList&&t.classList.contains('mv')&&t.classList.contains('tle')&&/Arrow(Up|Down)/.test(e.key)){e.preventDefault();tlShift(t.dataset.id,e.key=='ArrowDown'?SNAP:-SNAP);pendFocus=`.tle[data-id="${t.dataset.id}"]`;R();return}
  if((e.key=='Enter'||e.key==' ')&&t.dataset&&t.dataset.act=='tlsel'&&t.tagName=='DIV'){e.preventDefault();t.click();return}
  if(e.key=='Escape'){if($('menu')){closeMenu(true);return}if(!$('sheet').hidden){closeAsk();return}if(!$('ov').hidden){closeSet();return}}
  if(t.id=='askIn'&&e.key=='Enter'&&!e.shiftKey){e.preventDefault();const g=$('askGo');if(g&&!g.disabled)askCommit(g);return}
  if(t.dataset&&t.dataset.meal&&e.key=='Enter'){e.preventDefault();t.blur();return}
  if(t.dataset&&t.dataset.hold&&(e.key=='Enter'||e.key==' ')){e.preventDefault();if(!e.repeat)holdStart(t);return}
  if($('menu')&&t.closest&&t.closest('#menu')&&/Arrow(Up|Down)/.test(e.key)){e.preventDefault();const it=[...$('menu').querySelectorAll('button')],i=it.indexOf(t);it[(i+(e.key=='ArrowDown'?1:-1)+it.length)%it.length].focus();return}
- if(t.classList&&t.classList.contains('grip')&&/Arrow(Up|Down)/.test(e.key)){e.preventDefault();const items=myItems(),i=items.findIndex(x=>x.id==t.dataset.id),j=i+(e.key=='ArrowDown'?1:-1);if(i<0||j<0||j>=items.length)return;const[it]=items.splice(i,1);items.splice(j,0,it);saveItems(items);render();const g=document.querySelector(`.grip[data-id="${it.id}"]`);g&&g.focus();return}
+ if(t.classList&&t.classList.contains('grip')&&/Arrow(Up|Down)/.test(e.key)){e.preventDefault();const rl=t.dataset.rl,items=rl?[...rItems(ME,rl)]:myItems(),i=items.findIndex(x=>x.id==t.dataset.id),j=i+(e.key=='ArrowDown'?1:-1);if(i<0||j<0||j>=items.length)return;const[it]=items.splice(i,1);items.splice(j,0,it);rl?saveRoutine(rl,items):saveItems(items);render();const g=document.querySelector(`.grip[data-id="${it.id}"]`);g&&g.focus();return}
  const trap=!$('sheet').hidden?$('sheet'):!$('ov').hidden?$('ov'):null;
  if(trap&&e.key=='Tab'){const f=[...trap.querySelectorAll('button,input,textarea')].filter(x=>!x.disabled);if(!f.length)return;if(e.shiftKey&&document.activeElement==f[0]){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&document.activeElement==f[f.length-1]){e.preventDefault();f[0].focus()}}
 });
@@ -919,7 +988,7 @@ document.addEventListener('pointermove',e=>{
 });
 function pEnd(e){holdEnd();
  if(wsw&&(!e.pointerId||e.pointerId==wsw.id)){const dx=e.clientX-wsw.x0,dy=e.clientY-wsw.y0;wsw=null;if(e.type!='pointercancel'&&Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.3){swallow=true;setTimeout(()=>swallow=false,60);goMonth(dx<0?1:-1)}return}
- if(drag){const{row,rows,i0,to,g}=drag;drag=null;rows.forEach(r=>r.style.transform='');row.classList.remove('lift');if(to!=i0){const items=myItems(),i=items.findIndex(x=>x.id==g.dataset.id);if(i>-1){const[it]=items.splice(i,1);items.splice(to,0,it);saveItems(items)}render();const ng=document.querySelector(`.grip[data-id="${g.dataset.id}"]`);ng&&ng.focus({preventScroll:true})}return}
+ if(drag){const{row,rows,i0,to,g}=drag;drag=null;rows.forEach(r=>r.style.transform='');row.classList.remove('lift');if(to!=i0){const rl=g.dataset.rl,items=rl?[...rItems(ME,rl)]:myItems(),i=items.findIndex(x=>x.id==g.dataset.id);if(i>-1){const[it]=items.splice(i,1);items.splice(to,0,it);rl?saveRoutine(rl,items):saveItems(items)}render();const ng=document.querySelector(`.grip[data-id="${g.dataset.id}"]`);ng&&ng.focus({preventScroll:true})}return}
  if(swp&&(!e.pointerId||e.pointerId==swp.id)){const s=swp;swp=null;if(!s.on)return;swallow=true;setTimeout(()=>swallow=false,60);const Dt=s.row.dataset,reset=()=>s.row.classList.remove('swiping','sr-l','sr-r','arm');
   if(s.dx<-90&&Dt.x&&e.type!='pointercancel'){s.fg.animate([{transform:`translateX(${s.dx}px)`},{transform:'translateX(-110%)'}],{duration:180,easing:'ease-in',fill:'forwards'}).onfinish=()=>{(Dt.x=='pdel'?delPlan:Dt.x=='xdel'?delExtra:delGroc)(Dt.id,s.row,true)};return}
   s.fg.animate([{transform:`translateX(${s.dx}px)`},{transform:'none'}],{duration:320,easing:'cubic-bezier(.3,1.4,.5,1)'});s.fg.style.transform='';
