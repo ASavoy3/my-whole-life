@@ -1,0 +1,10 @@
+{
+  "name": "our-planner-notify",
+  "private": true,
+  "type": "module",
+  "description": "Sends the planner's phone notifications. Runs on GitHub Actions every 10 minutes.",
+  "dependencies": {
+    "firebase-admin": "^14.7.0",
+    "web-push": "^4.0.0"
+  }
+}

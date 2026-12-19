@@ -209,6 +209,7 @@ main.ho>*{animation:hand .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc
 .tlbar{scroll-margin-bottom:130px;display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--ec) 12%,var(--card));border-left:4px solid var(--ec)}.tlbar .tx{flex:1;display:grid}.tlbar small{color:var(--mute)}
 .tle.one{flex-direction:row;align-items:center;gap:6px;padding:2px 8px}.tle.one small::before{content:"\00b7 "}.tle b,.tle small{flex-shrink:0}.tle b{font-size:13px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tle small{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tle.td{border-left-style:dashed}.tle.olap{outline:2px solid light-dark(#e0a030,#c08a20);outline-offset:-2px}
+.btn.busy{opacity:.6;pointer-events:none}
 .navadd{position:relative;z-index:1;flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--me);color:#fff;display:grid;place-items:center;margin-left:4px;padding:0}.navadd svg{width:22px;height:22px}
 .ask{display:flex;align-items:center;gap:6px;background:var(--card);box-shadow:var(--sh);border-radius:99px;padding:6px;margin-top:16px}
 .askb{flex:1;border:0;background:none;text-align:left;color:var(--mute);font-size:16px;min-height:48px;padding:0 12px;border-radius:99px}
@@ -694,12 +695,46 @@ function openMenu(btn){closeMenu();const m=document.createElement('div');m.id='m
  m.innerHTML=`<button class="mi" role="menuitem" data-act="set">Settings</button><button class="mi" role="menuitem" data-act="copylink">Copy link for ${esc(NM(THEM()))}</button><div class="mt"><span class="meta">Look</span><div class="chips" data-glide="theme">${['auto','light','dark'].map(t=>`<button class="chip" data-act="thm" data-v="${t}" aria-pressed="${(PR.theme||'auto')==t}">${t=='auto'?'Match phone':t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div></div>`;
  document.body.append(m);const r=btn.getBoundingClientRect();m.style.left=Math.min(innerWidth-m.offsetWidth-8,Math.max(8,r.right-m.offsetWidth))+'px';m.style.top=(r.bottom+8)+'px';btn.setAttribute('aria-expanded','true');GP.theme=null;glideAll();grow(m,r);m.querySelector('.mi').focus()}
 const swH=(k,on,label)=>`<div class="swr"><span id="l-${k}">${label}</span><button class="sw" role="switch" data-act="swt" data-k="${k}" aria-checked="${on}" aria-labelledby="l-${k}"><span class="knob"></span></button></div>`;
+/* ---------- phone notifications (sent by a small GitHub job every ~10 min; see notify/send.mjs) ---------- */
+const PDEF={plans:true,partner:true,pets:true,money:true};
+const pushId=()=>LS.get('op-pushid-'+SID);
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const myPush=()=>(D.push||{})[pushId()]||null;
+const b64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');const r=atob(s+'='.repeat((4-s.length%4)%4));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+async function pushReg(){return navigator.serviceWorker.register('sw.js',{scope:'./'})}
+async function pushOn(btn){
+ if(!pushOK()){toast(isIOS&&!isStandalone()?'Open the planner from its Home Screen icon first':'This browser can\u2019t show notifications');return}
+ if(!D.pushKey){toast('Almost ready: notifications switch on once the setup is finished');return}
+ try{btn&&btn.classList.add('busy');const perm=await Notification.requestPermission();if(perm!='granted'){toast(perm=='denied'?'Notifications are blocked. Turn them on in your phone\u2019s Settings for this app.':'Notifications weren\u2019t allowed');return}
+  const reg=await pushReg();await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+  if(sub&&!sameKey(sub)){await sub.unsubscribe();sub=null}
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(D.pushKey)});
+  const id=pushId()||uid(10);LS.set('op-pushid-'+SID,id);const old=myPush()||{};
+  W('push/'+id,{p:ME,sub:JSON.parse(JSON.stringify(sub)),tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Chicago',prefs:old.prefs||PDEF,lead:old.lead||30,ua:isIOS?'iPhone':navigator.userAgent.slice(0,40),at:Date.now(),test:Date.now()});
+  D.push={...(D.push||{}),[id]:{p:ME,prefs:old.prefs||PDEF,lead:old.lead||30}};toast('Notifications are on. A test one arrives within about 10 minutes.');rerenderSet()}
+ catch(e){console.warn(e);toast('Couldn\u2019t turn on notifications on this phone')}finally{btn&&btn.classList.remove('busy')}}
+const sameKey=sub=>{try{const k=sub.options&&sub.options.applicationServerKey;if(!k)return true;const a=new Uint8Array(k),b=b64u(D.pushKey);return a.length==b.length&&a.every((x,i)=>x==b[i])}catch(_){return true}};
+async function pushOff(){const id=pushId();try{const reg=await navigator.serviceWorker.getRegistration();const sub=reg&&await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe()}catch(_){}if(id){DB.del(SP+'/push/'+id);const P={...(D.push||{})};delete P[id];D.push=P;LS.set('op-pushid-'+SID,'')}toast('Notifications are off on this phone');rerenderSet()}
+/* keep this phone's subscription pointing at the right person and still valid */
+async function pushSync(){const id=pushId();if(!id||!pushOK()||Notification.permission!='granted')return;try{const reg=await navigator.serviceWorker.getRegistration();const sub=reg&&await reg.pushManager.getSubscription();if(!sub)return;const m=myPush();const js=JSON.parse(JSON.stringify(sub));if(!m||m.p!=ME||!m.sub||m.sub.endpoint!=js.endpoint)W('push/'+id,{p:ME,sub:js,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Chicago',...(m?{}:{prefs:PDEF,lead:30}),at:Date.now()})}catch(_){}}
+function pushSection(){const m=myPush(),on=!!m&&pushOK()&&Notification.permission=='granted',pr={...PDEF,...((m&&m.prefs)||{})},them=esc(NM(THEM()));
+ if(!pushOK())return`<h3>Notifications</h3><p class="meta" style="margin:0">${isIOS&&!isStandalone()?'To get notifications on iPhone, open the planner from its Home Screen icon (iOS 16.4 or newer), then come back here.':'This browser can\u2019t show notifications. On iPhone, open the planner from its Home Screen icon.'}</p>`;
+ if(!on)return`<h3>Notifications</h3><p class="meta" style="margin:0 0 8px">Reminders before plans, when ${them} adds something, Jojo and Beaux, paydays and bills.${D.pushKey?'':' (Switches on once the one-time setup is done.)'}</p><button class="btn me" data-act="pushon">Turn on notifications</button>`;
+ return`<h3>Notifications</h3>${swH('push_plans',pr.plans,'Reminders before plans and timed to-dos')}
+ ${pr.plans?`<div class="chips" data-glide="lead" style="margin:2px 0 8px">${[15,30,60].map(n=>`<button class="chip" data-act="pushlead" data-v="${n}" aria-pressed="${(m.lead||30)==n}" aria-label="${n==60?'1 hour':n+' minutes'} before">${n==60?'1 hour':n+' min'}</button>`).join('')}</div>`:''}
+ ${swH('push_partner',pr.partner,`When ${them} adds something or leaves a note`)}${swH('push_pets',pr.pets,'Pets: feeding, outside, water, litter')}${swH('push_money',pr.money,'Payday and bills due tomorrow')}
+ <p class="meta" style="margin:6px 0 8px">They arrive within about 10 minutes of when they\u2019re due. Nothing but plan reminders comes between 10 pm and 7 am.</p>
+ <div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn lt" style="white-space:nowrap" data-act="pushtest">Send a test</button><button class="btn lt" style="white-space:nowrap" data-act="pushoff">Turn off here</button></div>`}
+function rerenderSet(){const ov=$('ov');if(ov.hidden)return;const sec=ov.querySelector('#pushsec');if(sec){sec.innerHTML=pushSection();GP.lead=null;glideAll()}}
 function openSet(from){const fr=from&&from.getBoundingClientRect();closeMenu();const ov=$('ov');ov.hidden=false;
  ov.innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="st"><header><h2 id="st">Settings</h2><button class="x" data-act="close" aria-label="Close">\u00d7</button></header>
  <h3>Your link</h3><p class="meta" style="margin:0 0 8px">You both use this same link. Anyone who has it can see and change the planner, so keep it between you two.</p><input class="fld" id="lnk" readonly value="${esc(link())}" aria-label="Planner link"><div style="margin-top:8px"><button class="btn me" id="cpBtn" data-act="copylink">Copy link</button></div>
  <h3>On your phone</h3><p class="meta" style="margin:0">Open the link in Safari, tap Share, then Add to Home Screen. Always open it from that icon.</p>
  <h3>Names</h3><div class="two"><input class="fld" id="nmA" data-name="a" value="${esc(NM('a'))}" aria-label="First person\u2019s name" style="box-shadow:inset 4px 0 0 ${COL.a}"><input class="fld" id="nmB" data-name="b" value="${esc(NM('b'))}" aria-label="Second person\u2019s name" style="box-shadow:inset 4px 0 0 ${COL.b}"></div>
  <h3>This phone belongs to</h3><div class="chips" data-glide="iam">${['a','b'].map(p=>`<button class="chip" data-act="iam" data-p="${p}" aria-pressed="${ME==p}">${esc(NM(p))}</button>`).join('')}</div>
+ <div id="pushsec">${pushSection()}</div>
  <h3>Motion</h3>${swH('calm',!!PR.calm,'Calmer animations')}</div>`;
  GP.iam=null;glideAll();grow(ov.querySelector('.dlg'),fr);ov.querySelector('.x').focus()}
 function closeSet(){const ov=$('ov');ov.hidden=true;ov.innerHTML='';R();setTimeout(()=>{const g=$('gear');g&&g.focus()},30)}
@@ -756,6 +791,10 @@ document.addEventListener('click',e=>{
  case'gdel':delGroc(Dt.id,b.closest('.row'));return;
  case'ed':E.list=!E.list;R();return;
  case'view':view=Dt.v;pendFocus=`[data-act=view][data-v="${Dt.v}"]`;R();return;
+ case'pushon':pushOn(b);return;
+ case'pushoff':pushOff();return;
+ case'pushtest':{const id=pushId();if(!id)return;W('push/'+id,{test:Date.now()});toast('Test sent. It should arrive within about 10 minutes.');return}
+ case'pushlead':{const id=pushId(),m=myPush();if(!id||!m)return;D.push={...D.push,[id]:{...m,lead:+Dt.v}};W('push/'+id,{lead:+Dt.v});document.querySelectorAll('[data-act=pushlead]').forEach(c=>c.setAttribute('aria-pressed',c.dataset.v==Dt.v));glideAll();return}
  case'csec':csec=Dt.v;LS.set('op-csec',csec);E.clean=false;subClean();pendFocus=`[data-act=csec][data-v="${Dt.v}"]`;R();return;
  case'rtg':tgRout(Dt.id);return;
  case'hview':hview=Dt.v;LS.set('op-hview',hview);E={};pendFocus=`[data-act=hview][data-v="${Dt.v}"]`;R();return;
@@ -806,8 +845,8 @@ document.addEventListener('click',e=>{
  case'close':closeSet();return;
  case'theme':{const r=b.getBoundingClientRect();setTheme(isDark()?'light':'dark',r.left+r.width/2,r.top+r.height/2);return}
  case'thm':{const r=b.getBoundingClientRect();setTheme(Dt.v,r.left+r.width/2,r.top+r.height/2);return}
- case'swt':{const on=b.getAttribute('aria-checked')!='true';b.setAttribute('aria-checked',on);b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');PR[Dt.k]=on;savePR();applyTheme();return}
- case'iam':{ME=Dt.p;LS.set('op-me-'+SID,ME);subToday();view='me';E={};if(!$('ov').hidden){document.querySelectorAll('[data-act=iam]').forEach(c=>c.setAttribute('aria-pressed',c.dataset.p==ME));glideAll()}else first=true;R();return}
+ case'swt':{const on=b.getAttribute('aria-checked')!='true';b.setAttribute('aria-checked',on);b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');if(Dt.k.startsWith('push_')){const id=pushId(),m=myPush();if(!id||!m)return;const prefs={...PDEF,...(m.prefs||{}),[Dt.k.slice(5)]:on};D.push={...D.push,[id]:{...m,prefs}};W('push/'+id,{prefs});if(Dt.k=='push_plans')rerenderSet();return}PR[Dt.k]=on;savePR();applyTheme();return}
+ case'iam':{ME=Dt.p;LS.set('op-me-'+SID,ME);setTimeout(pushSync,0);subToday();view='me';E={};if(!$('ov').hidden){document.querySelectorAll('[data-act=iam]').forEach(c=>c.setAttribute('aria-pressed',c.dataset.p==ME));glideAll()}else first=true;R();return}
  }
 });
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,fd=new FormData(f),v=k=>String(fd.get(k)||'').trim();
@@ -1247,7 +1286,7 @@ async function askCommit(btn){const items=ASKR.filter(r=>!r.off);if(!items.lengt
  closeAsk();R();toast(`Added to ${places.length==1?places[0]:places.slice(0,-1).join(', ')+' and '+places[places.length-1]}`,{undo:()=>{undos.forEach(u=>u());R()},done:'Undone'})}
 async function delExtra(id,el,slid){const v=((D.day[ME]||{}).extra||{})[id];if(!v)return;await collapse(el,slid);const ex={...((D.day[ME]||{}).extra||{})};ex[id]=null;D.day[ME]={...D.day[ME],extra:ex};W(`days/${ME}_${sel}`,{extra:{[id]:null}});R();
  const d=sel;toast(`Removed \u201c${v.txt}\u201d`,{undo:()=>W(`days/${ME}_${d}`,{extra:{[id]:v}})})}
-if(MOCK)window.__op={interpret,classify,clauses,splitGroc};
+if(MOCK)window.__op={interpret,classify,clauses,splitGroc,W:(...a)=>W(...a)};
 
 /* ---------- live data ---------- */
 let unsubDay=[],heartSeen=0,unsubT=null,todayKey='';
@@ -1262,6 +1301,7 @@ function start(){SP='spaces/'+SID;ME=LS.get('op-me-'+SID);heartSeen=+LS.get('op-
  DB.onCol(SP+'/groc',r=>{D.groc=r;R()});
  DB.onDoc(SP+'/clean/list',(d,cache)=>{D.clean=d;if(!d&&!cache&&ME){saveClean(seedClean())}R()});subClean();
  ['a','b'].forEach(p=>DB.onDoc(`${SP}/money/${p}`,d=>{D.money[p]=d;R()}));
+ DB.onDoc(SP+'/meta/push',d=>{D.pushKey=d&&d.key||null;rerenderSet()});DB.onCol(SP+'/push',r=>{D.push=Object.fromEntries(r.map(x=>{const{id,...v}=x;return[id,v]}));rerenderSet();pushSync()});
  DB.onDoc(SP+'/pets/list',d=>{D.pets=d;R()});DB.onDoc(SP+'/pets/baths',d=>{D.baths=d||{};R()});petDay='';pdayKey='';subPets();
  DB.onCol(SP+'/spend',r=>{D.spend=Object.fromEntries(r.map(x=>{const{id,...v}=x;return[id,v]}));R()});
  DB.onCol(SP+'/meals',r=>{D.meals=Object.fromEntries(r.map(x=>[x.id,x]));R()});
