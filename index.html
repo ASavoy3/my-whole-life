@@ -205,6 +205,8 @@ main.ho>*{animation:hand .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc
 .tlh{position:absolute;left:0;right:0;border-top:1px solid var(--line);height:0}.tlh span{position:absolute;top:-8px;left:0;width:40px;font-size:11px;color:var(--mute);text-align:right;background:var(--card);padding-right:4px}
 .tlnow{position:absolute;left:42px;right:0;height:2px;background:#e5484d;z-index:2}.tlnow::before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:#e5484d}
 .tle{position:absolute;border-radius:10px;padding:5px 8px;overflow:hidden;background:color-mix(in srgb,var(--ec) 16%,var(--card));border-left:4px solid var(--ec);display:flex;flex-direction:column;gap:1px;z-index:1;box-shadow:0 1px 3px rgb(0 0 0/.06)}
+.tle{cursor:pointer}.tle.sel,.adc.sel{box-shadow:0 0 0 2px var(--ec)}button.adc{border:0;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.tlbar{scroll-margin-bottom:130px;display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--ec) 12%,var(--card));border-left:4px solid var(--ec)}.tlbar .tx{flex:1;display:grid}.tlbar small{color:var(--mute)}
 .tle.one{flex-direction:row;align-items:center;gap:6px;padding:2px 8px}.tle.one small::before{content:"\00b7 "}.tle b,.tle small{flex-shrink:0}.tle b{font-size:13px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tle small{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tle.td{border-left-style:dashed}.tle.olap{outline:2px solid light-dark(#e0a030,#c08a20);outline-offset:-2px}
 .navadd{position:relative;z-index:1;flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--me);color:#fff;display:grid;place-items:center;margin-left:4px;padding:0}.navadd svg{width:22px;height:22px}
@@ -448,10 +450,9 @@ function vPlans(){subMonth();const t=today(),y=planM.getFullYear(),mo=planM.getM
   <div class="cgrid"><div class="cwk">${['S','M','T','W','T','F','S'].map((d,i)=>`<span aria-hidden="true">${d}</span>`).join('')}</div><div class="cdays">${cells}</div></div>
   ${cur&&!img?'':`<div style="display:flex;justify-content:center;gap:18px;padding:0 0 12px">${cur?'':'<button class="lk" data-act="pm" data-n="0">Back to this month</button>'}${img?'<button class="lk" data-act="photorm">Use the drawing again</button>':''}</div>`}
  </section>
- <section class="card"><div class="ch"><h2>${planSel?rel(planSel)+(rel(planSel)==fmtDay(planSel)?'':' \u00b7 '+fmtDay(planSel)):''}</h2><button class="lk" data-act="addplan" data-d="${planSel}">+ Add</button></div>
-  <div class="seg pvs" data-glide="pvs" role="group" aria-label="Show the day as"><button data-act="pview" data-v="list" aria-pressed="${pview=='list'}">List</button><button data-act="pview" data-v="time" aria-pressed="${pview=='time'}">Timeline</button></div>
+ <section class="card dayp" style="scroll-margin-top:12px"><div class="ch"><h2>${planSel?rel(planSel)+(rel(planSel)==fmtDay(planSel)?'':' \u00b7 '+fmtDay(planSel)):''}</h2><button class="lk" data-act="addplan" data-d="${planSel}">+ Add</button></div>
   ${['a','b'].filter(q=>payDays(q,pd(planSel),pd(planSel)).length).map(q=>{const P=mDoc(q).pay;return`<div class="paynote"><i style="background:${COL[q]}" aria-hidden="true">$</i>Payday for ${q==ME?'you':esc(NM(q))}${P&&P.amt?' \u00b7 '+money$(P.amt):''}</div>`}).join('')}
-  ${pview=='time'?vTimeline(planSel):sp.length?`<ul class="ls">${sp.map(planRow).join('')}</ul>`:`<p class="empty">Nothing planned. Tap + Add, or use the + below and just say it.</p>`}</section>
+  ${vTimeline(planSel)}</section>
  ${up.length?`<h3 class="gh">Coming up</h3><section class="card" style="margin-top:0;padding-block:6px"><ul class="ls">${up.map(p=>planRow(p).replace('<span class="tm">',`<span class="tm"><b style="display:block;color:var(--ink);font-weight:600">${fmtDay(p.d).replace(/^\w+, /,'')}</b>`)).join('')}</ul></section>`:''}`}
 function monAnim(){if(!monDir||RM())return monDir=0;const d=monDir;monDir=0;document.querySelectorAll('.wpic,.cdays').forEach(el=>el.animate([{opacity:0,transform:`translateX(${d*40}px)`},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'}))}
 function goMonth(n){if(!n){planM=new Date(new Date().getFullYear(),new Date().getMonth(),1);planSel=today();monDir=0}else{planM=new Date(planM.getFullYear(),planM.getMonth()+n,1);monDir=n;const s=pd(planSel);if(s.getMonth()!=planM.getMonth()||s.getFullYear()!=planM.getFullYear())planSel=ymOf(planM)==ymOf(new Date())?today():dk(planM)}R()}
@@ -618,7 +619,7 @@ function vSave(p){const S=mDoc(p).save||[],t=pd(today());
 function addSaved(p,id,amt){const S=mDoc(p).save||[],g=S.find(x=>x.id==id);if(!g)return null;const cur=g.saved||0,nv=Math.max(0,Math.round((cur+amt)*100)/100);saveMoney(p,{save:S.map(x=>x.id==id?{...x,saved:nv}:x)});return{cur,nv,undo:()=>{saveMoney(p,{save:(mDoc(p).save||[]).map(x=>x.id==id?{...x,saved:cur}:x)});R()}}}
 
 /* ---------- Day timeline: everything with a time that day, overlaps side by side ---------- */
-let pview=LS.get('op-pview')=='time'?'time':'list',pdayKey='',pdUn=[];
+let pview='time',pdayKey='',pdUn=[],tlSel=null;
 function subPlanDay(){if(pview!='time'||!DB||!SP)return;const k=planSel;if(k==pdayKey)return;pdayKey=k;pdUn.forEach(f=>f&&f());D.pday={a:{},b:{}};pdUn=['a','b'].map(q=>DB.onDoc(`${SP}/days/${q}_${k}`,d=>{D.pday[q]=d||{};R()}))}
 const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
 function dayEvents(k){const ev=[];D.plans.filter(p=>p.d==k).forEach(p=>ev.push({id:'p'+p.id,txt:p.txt,t:p.t,e:p.e,who:p.who||'both',kind:'plan'}));
@@ -632,13 +633,14 @@ function vTimeline(k){subPlanDay();const ev=dayEvents(k),timed=ev.filter(x=>x.t)
  const pts=[];timed.forEach(x=>{pts.push([x.s,1,x],[x.f,-1,x])});pts.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);let cur=0,clash=[],run=null;
  pts.forEach(([t,d])=>{cur+=d;if(cur>=2){if(!run){run={at:t,n:cur};clash.push(run)}else run.n=Math.max(run.n,cur)}else run=null});
  timed.forEach(x=>{x.ov=timed.some(y=>y!==x&&y.s<x.f&&x.s<y.f)});
- const H=42,h0=Math.min(8,...timed.map(x=>Math.floor(x.s/60))),h1=Math.min(24,Math.max(21,...timed.map(x=>Math.ceil(x.vf/60)))),now=new Date(),nm=now.getHours()*60+now.getMinutes();
+ const H=42;let h0=Math.max(0,Math.min(...timed.map(x=>Math.floor(x.s/60)))-1),h1=Math.min(24,Math.max(...timed.map(x=>Math.ceil(x.vf/60)))+1);if(h1-h0<5){h0=Math.max(0,h1-5);h1=Math.max(h1,h0+5)}const now=new Date(),nm=now.getHours()*60+now.getMinutes();
  const color=w=>w=='both'?'#6a46e6':COL[w]||COL[ME],label=w=>w=='both'?'Both of you':w==ME?'You':NM(w);
  return`${clash.length?`<p class="clash" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>${clash.map(c=>`${c.n} things overlap at ${fmtT(p2(Math.floor(c.at/60)%24)+':'+p2(c.at%60))}`).join('; ')}</p>`:''}
- ${all.length?`<div class="allday"><span class="meta">Any time</span>${all.map(x=>`<span class="adc" style="--ec:${color(x.who)}">${esc(x.txt)}</span>`).join('')}</div>`:''}
+ ${all.length?`<div class="allday"><span class="meta">Any time</span>${all.map(x=>{const pid=x.kind=='plan'?x.id.slice(1):'';return pid?`<button class="adc${pid==tlSel?' sel':''}" style="--ec:${color(x.who)}" data-act="tlsel" data-id="${pid}">${esc(x.txt)}</button>`:`<span class="adc" style="--ec:${color(x.who)}">${esc(x.txt)}</span>`}).join('')}</div>`:''}
+ ${!ev.length?`<p class="empty">Nothing planned. Tap + Add, or use the + below and just say it.</p>`:''}
  ${timed.length?`<div class="tl" style="height:${(h1-h0)*H}px" role="list" aria-label="Day timeline">${Array.from({length:h1-h0},(_,i)=>`<div class="tlh" style="top:${i*H}px" aria-hidden="true"><span>${fmtT(p2((h0+i)%24)+':00').replace(':00','')}</span></div>`).join('')}
   ${k==today()&&nm>=h0*60&&nm<=h1*60?`<div class="tlnow" style="top:${(nm-h0*60)/60*H}px" aria-hidden="true"></div>`:''}
-  ${timed.map(x=>{const top=(x.s-h0*60)/60*H,ht=Math.max((x.f-x.s)/60*H-3,(x.vf-x.s)/60*H-3),w=100/x.n,one=x.f-x.s<50;return`<div class="tle${x.kind=='todo'?' td':''}${x.ov?' olap':''}${one?' one':''}" role="listitem" style="top:${top}px;height:${ht}px;left:calc(46px + (100% - 50px) * ${x.col*w/100});width:calc((100% - 50px) * ${w/100} - 3px);--ec:${color(x.who)}" aria-label="${esc(x.txt)}, ${fmtT(x.t)}${x.e?' to '+fmtT(x.e):''}, ${esc(label(x.who))}${x.ov?', overlaps':''}"><b>${esc(x.txt)}</b><small>${fmtT(x.t)}${x.e?'\u2013'+fmtT(x.e):''} \u00b7 ${esc(label(x.who))}</small></div>`}).join('')}</div>`:`<p class="empty">Nothing with a time this day.</p>`}`}
+  ${timed.map(x=>{const top=(x.s-h0*60)/60*H,ht=Math.max((x.f-x.s)/60*H-3,(x.vf-x.s)/60*H-3),w=100/x.n,one=x.f-x.s<50;const pid=x.kind=='plan'?x.id.slice(1):'';return`<div class="tle${x.kind=='todo'?' td':''}${x.ov?' olap':''}${one?' one':''}${pid&&pid==tlSel?' sel':''}" role="listitem"${pid?` tabindex="0" data-act="tlsel" data-id="${pid}"`:''} style="top:${top}px;height:${ht}px;left:calc(46px + (100% - 50px) * ${x.col*w/100});width:calc((100% - 50px) * ${w/100} - 3px);--ec:${color(x.who)}" aria-label="${esc(x.txt)}, ${fmtT(x.t)}${x.e?' to '+fmtT(x.e):''}, ${esc(label(x.who))}${x.ov?', overlaps':''}"><b>${esc(x.txt)}</b><small>${fmtT(x.t)}${x.e?'\u2013'+fmtT(x.e):''} \u00b7 ${esc(label(x.who))}</small></div>`}).join('')}</div>`:''}${(()=>{const p=tlSel&&D.plans.find(z=>z.id==tlSel&&z.d==k);if(!p)return'';return`<div class="tlbar" style="--ec:${color(p.who||'both')}"><div class="tx"><b>${esc(p.txt)}</b><small>${p.t?fmtT(p.t)+(p.e?'\u2013'+fmtT(p.e):''):'Any time'} \u00b7 ${esc(label(p.who||'both'))} \u00b7 added by ${p.by==ME?'you':esc(NM(p.by))}</small></div><button class="btn lt" data-act="pdel" data-id="${p.id}">Delete</button><button class="x" data-act="tlsel" data-id="${p.id}" aria-label="Close">\u00d7</button></div>`})()}`}
 
 /* ---------- glide, odometer, ring, decode ---------- */
 const GP={},OV={},RV={};
@@ -766,7 +768,7 @@ document.addEventListener('click',e=>{
  case'gadd':E.gadd=E.gadd==Dt.id?null:Dt.id;R();setTimeout(()=>{const n=$('gaddIn');n&&n.focus()},30);return;
  case'gedit':E.gedit=E.gedit==Dt.id?null:Dt.id;R();return;
  case'svdel':{const p=mP(),a=[...(mDoc(p).save||[])],i=a.findIndex(x=>x.id==Dt.id);if(i<0)return;const g=a.splice(i,1)[0];saveMoney(p,{save:a});R();toast(`Deleted \u201c${g.name}\u201d`,{undo:()=>{const b=[...(mDoc(p).save||[])];b.splice(i,0,g);saveMoney(p,{save:b});R()}});return}
- case'pview':pview=Dt.v;LS.set('op-pview',pview);pendFocus=`[data-act=pview][data-v="${Dt.v}"]`;R();return;
+ case'tlsel':tlSel=tlSel==Dt.id?null:Dt.id;R();if(tlSel)setTimeout(()=>{const bar=document.querySelector('.tlbar');bar&&bar.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'})},30);return;
  case'rpart':rpart=Dt.v;E.rout=false;pendFocus=`[data-act=rpart][data-v="${Dt.v}"]`;R();return;
  case'red':E.rout=!E.rout;R();if(E.rout)setTimeout(()=>{const n=$('routIn');n&&n.focus({preventScroll:true})},30);return;
  case'rdel':{const part=rPart(),a=[...rItems(ME,part)],i=a.findIndex(x=>x.id==Dt.id);if(i<0)return;const it=a[i];collapse(b.closest('.erow')).then(()=>{a.splice(i,1);saveRoutine(part,a);R();toast(`Removed \u201c${it.txt}\u201d`,{undo:()=>{const c=[...rItems(ME,part)];if(!c.some(x=>x.id==it.id)){c.splice(Math.min(i,c.length),0,it);saveRoutine(part,c);R()}}})});return}
@@ -793,7 +795,7 @@ document.addEventListener('click',e=>{
  case'addplan':addOpen=!addOpen;who='both';if(Dt.d){planSel=Dt.d;addOpen=true}R();if(addOpen)scrollTo({top:0,behavior:RM()?'auto':'smooth'});if(addOpen)setTimeout(()=>{const w=$('pWhat');w&&w.focus()},30);return;
  case'who':who=Dt.v;document.querySelectorAll('[data-act=who]').forEach(c=>c.setAttribute('aria-pressed',c.dataset.v==who));glideAll();return;
  case'pm':goMonth(+Dt.n);return;
- case'pday':pickDay(Dt.d);return;
+ case'pday':tlSel=null;pickDay(Dt.d);setTimeout(()=>{const c=document.querySelector('.dayp');if(!c)return;const r=c.getBoundingClientRect();if(r.top>innerHeight*0.5)c.scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'})},60);return;
  case'photo':$('photoIn').click();return;
  case'photorm':{const k=ymOf(planM),old=D.monthImg;W('months/'+k,{img:'',by:ME,at:Date.now()});D.monthImg=monCache[k]=null;R();toast('Back to the drawing',{undo:()=>old&&W('months/'+k,{img:old.img,by:old.by,at:Date.now()}),done:'Undone'});return}
  case'mw':mealW=+Dt.n?addD(mealW,+Dt.n):mon(new Date());R();return;
@@ -841,6 +843,7 @@ document.addEventListener('change',e=>{const t=e.target,Dt=t.dataset;
 });
 document.addEventListener('keydown',e=>{const t=e.target;
  if(t.dataset&&t.dataset.act=='pday'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key)){e.preventDefault();const x=pd(t.dataset.d),n={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7,Home:-x.getDay(),End:6-x.getDay()}[e.key];pickDay(dk(addD(x,n)));return}
+ if((e.key=='Enter'||e.key==' ')&&t.dataset&&t.dataset.act=='tlsel'&&t.tagName=='DIV'){e.preventDefault();t.click();return}
  if(e.key=='Escape'){if($('menu')){closeMenu(true);return}if(!$('sheet').hidden){closeAsk();return}if(!$('ov').hidden){closeSet();return}}
  if(t.id=='askIn'&&e.key=='Enter'&&!e.shiftKey){e.preventDefault();const g=$('askGo');if(g&&!g.disabled)askCommit(g);return}
  if(t.dataset&&t.dataset.meal&&e.key=='Enter'){e.preventDefault();t.blur();return}
