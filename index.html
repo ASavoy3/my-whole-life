@@ -312,7 +312,7 @@ function render(){const m=$('main'),a=document.activeElement;let keep=null;
  if(D.space===null){m.innerHTML=vMissing();$('nav').hidden=true;bar();return}
  if(!ME||!D.space.people||!D.space.people[ME]){m.innerHTML=vWho();$('nav').hidden=true;bar();if(first){first=false;handoff()}return}
  document.documentElement.style.setProperty('--me',COL[ME]);document.documentElement.style.setProperty('--them',COL[THEM()]);
- const h=location.hash.slice(1);tab=['today','plans','meals','clean','money'].includes(h)?h:'today';
+ let h=location.hash.slice(1);if(h=='pets'){hview='pets';LS.set('op-hview','pets');h='clean';history.replaceState(null,'','#clean')}tab=['today','plans','meals','clean','money'].includes(h)?h:'today';
  m.innerHTML=({today:vToday,plans:vPlans,meals:vMeals,clean:()=>hview=='pets'?vPets():vClean(),money:vMoney})[tab]();$('nav').hidden=false;bar();
  document.querySelectorAll('#nav a').forEach(x=>{if(x.getAttribute('href')=='#'+tab)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
  for(const id in drafts){const n=$(id);if(n&&n.form)n.value=drafts[id]}
@@ -427,7 +427,7 @@ function scene(m){const r=rng(m*977+13),P='s'+m,W=400,H=200;let defs='',out='';
 
 /* ---------- Plans: monthly wall calendar ---------- */
 let planM=new Date(new Date().getFullYear(),new Date().getMonth(),1),planSel=today(),monDir=0,unsubM=null,monKey='',pendFocus=null;const monCache={};
-function pickDay(d,focus=true){const x=pd(d);if(x.getMonth()!=planM.getMonth()||x.getFullYear()!=planM.getFullYear()){const nm=new Date(x.getFullYear(),x.getMonth(),1);monDir=nm<planM?-1:1;planM=nm}planSel=d;if(focus)pendFocus=`[data-act=pday][data-d="${d}"]`;R()}
+let dayFocusAt=0;function pickDay(d,focus=true){if(focus)dayFocusAt=Date.now();const x=pd(d);if(x.getMonth()!=planM.getMonth()||x.getFullYear()!=planM.getFullYear()){const nm=new Date(x.getFullYear(),x.getMonth(),1);monDir=nm<planM?-1:1;planM=nm}planSel=d;if(focus)pendFocus=`[data-act=pday][data-d="${d}"]`;R()}
 const ymOf=d=>d.getFullYear()+'-'+p2(d.getMonth()+1);
 function subMonth(){const k=ymOf(planM);if(k==monKey||!DB||!SP)return;monKey=k;unsubM&&unsubM();D.monthImg=monCache[k]||null;unsubM=DB.onDoc(`${SP}/months/${k}`,d=>{const v=d&&d.img?d:null;monCache[k]=v;if(ymOf(planM)!=k)return;const same=(v&&v.img)==(D.monthImg&&D.monthImg.img);D.monthImg=v;if(!same)R()})}
 const planRow=p=>{const whoP=w=>w=='both'?[ME,THEM()]:[w];return`<li class="row" data-x="pdel" data-id="${p.id}"><span class="sbg" aria-hidden="true"><span class="dn"></span><span class="dl">Delete</span></span><div class="fg"><span class="tm">${p.t?fmtT(p.t)+(p.e?`<small class="te">to ${fmtT(p.e)}</small>`:''):'Any time'}</span><div class="tx"><b>${esc(p.txt)}</b><small>Added by ${p.by==ME?'you':esc(NM(p.by))}</small></div>${avs(whoP(p.who||'both'),'sm')}<button class="x" data-act="pdel" data-id="${p.id}" aria-label="Delete ${esc(p.txt)}">\u00d7</button></div></li>`};
@@ -656,7 +656,7 @@ function ringRun(){const c=$('ringfg');if(!c)return;const k=c.dataset.k,v=+c.dat
 function decode(el){if(!el||RM())return;const nodes=[],tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);while(tw.nextNode())nodes.push([tw.currentNode,tw.currentNode.nodeValue]);
  const total=nodes.reduce((a,n)=>a+n[1].length,0)||1,CH='abcdefghijklmnopqrstuvwxyz',t0=performance.now(),Dur=750;el.setAttribute('aria-label',el.textContent);
  const f=t=>{const p=Math.min(1,(t-t0)/Dur);let k=0;nodes.forEach(([n,s])=>{n.nodeValue=[...s].map(c=>{const r=k++/total;if(r<p*1.15-.15||!/[a-z]/i.test(c))return c;const z=CH[Math.random()*26|0];return c===c.toUpperCase()?z.toUpperCase():z}).join('')});if(p<1&&el.isConnected)requestAnimationFrame(f);else{nodes.forEach(([n,s])=>n.nodeValue=s);el.removeAttribute('aria-label')}};requestAnimationFrame(f)}
-function after(){document.querySelectorAll('.cs').forEach(cs=>{const c=cs.querySelector('[aria-pressed=true]');if(!c)return;const l=c.offsetLeft-16,r=c.offsetLeft+c.offsetWidth+16-cs.clientWidth;if(cs.scrollLeft>l)cs.scrollLeft=l;else if(cs.scrollLeft<r)cs.scrollLeft=r});glideAll();odoRun();ringRun();monAnim();if(pendFocus){const f=document.querySelector(pendFocus);pendFocus=null;f&&f.focus({preventScroll:true})}if(POP){const p=document.querySelector(POP);if(p)p.classList.add('pop');POP=null}}
+function after(){if(!pendFocus&&tab=='plans'&&document.activeElement===document.body&&Date.now()-dayFocusAt<2500){const c=document.querySelector(`[data-act=pday][data-d="${planSel}"]`);c&&c.focus({preventScroll:true})}document.querySelectorAll('.cs').forEach(cs=>{const c=cs.querySelector('[aria-pressed=true]');if(!c)return;const l=c.offsetLeft-16,r=c.offsetLeft+c.offsetWidth+16-cs.clientWidth;if(cs.scrollLeft>l)cs.scrollLeft=l;else if(cs.scrollLeft<r)cs.scrollLeft=r});glideAll();odoRun();ringRun();monAnim();if(pendFocus){const f=document.querySelector(pendFocus);pendFocus=null;f&&f.focus({preventScroll:true})}if(POP){const p=document.querySelector(POP);if(p)p.classList.add('pop');POP=null}}
 
 /* ---------- toasts ---------- */
 const TS=[];
@@ -787,7 +787,7 @@ document.addEventListener('click',e=>{
  case'askex':{const i=$('askIn');i.value=Dt.v;askPrev();i.focus();return}
  case'askk':{const r=ASKR[+Dt.i];if(!r)return;const n=KINDS[(KINDS.indexOf(r.k)+1)%KINDS.length];ASKO[Dt.i+'|'+r.src]=n;askPrev();const f=document.querySelector(`[data-act=askk][data-i="${Dt.i}"]`);f&&f.focus();return}
  case'askoff':{const r=ASKR[+Dt.i];if(!r)return;const k=Dt.i+'|'+r.src;OFF.has(k)?OFF.delete(k):OFF.add(k);askPrev();const f=document.querySelector(`[data-act=askoff][data-i="${Dt.i}"]`);f&&f.focus();return}
- case'pdel':delPlan(Dt.id,b.closest('.row'));return;
+ case'pdel':tlSel=null;delPlan(Dt.id,b.closest('.row'));return;
  case'gdel':delGroc(Dt.id,b.closest('.row'));return;
  case'ed':E.list=!E.list;R();return;
  case'view':view=Dt.v;pendFocus=`[data-act=view][data-v="${Dt.v}"]`;R();return;
@@ -807,7 +807,7 @@ document.addEventListener('click',e=>{
  case'gadd':E.gadd=E.gadd==Dt.id?null:Dt.id;R();setTimeout(()=>{const n=$('gaddIn');n&&n.focus()},30);return;
  case'gedit':E.gedit=E.gedit==Dt.id?null:Dt.id;R();return;
  case'svdel':{const p=mP(),a=[...(mDoc(p).save||[])],i=a.findIndex(x=>x.id==Dt.id);if(i<0)return;const g=a.splice(i,1)[0];saveMoney(p,{save:a});R();toast(`Deleted \u201c${g.name}\u201d`,{undo:()=>{const b=[...(mDoc(p).save||[])];b.splice(i,0,g);saveMoney(p,{save:b});R()}});return}
- case'tlsel':tlSel=tlSel==Dt.id?null:Dt.id;R();if(tlSel)setTimeout(()=>{const bar=document.querySelector('.tlbar');bar&&bar.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'})},30);return;
+ case'tlsel':tlSel=tlSel==Dt.id?null:Dt.id;pendFocus=`[data-act=tlsel][data-id="${Dt.id}"]`;R();if(tlSel)setTimeout(()=>{const bar=document.querySelector('.tlbar');bar&&bar.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'})},30);return;
  case'rpart':rpart=Dt.v;E.rout=false;pendFocus=`[data-act=rpart][data-v="${Dt.v}"]`;R();return;
  case'red':E.rout=!E.rout;R();if(E.rout)setTimeout(()=>{const n=$('routIn');n&&n.focus({preventScroll:true})},30);return;
  case'rdel':{const part=rPart(),a=[...rItems(ME,part)],i=a.findIndex(x=>x.id==Dt.id);if(i<0)return;const it=a[i];collapse(b.closest('.erow')).then(()=>{a.splice(i,1);saveRoutine(part,a);R();toast(`Removed \u201c${it.txt}\u201d`,{undo:()=>{const c=[...rItems(ME,part)];if(!c.some(x=>x.id==it.id)){c.splice(Math.min(i,c.length),0,it);saveRoutine(part,c);R()}}})});return}

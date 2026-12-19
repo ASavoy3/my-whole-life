@@ -30,6 +30,7 @@ const names = a => a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') + 
 export function repeats(freq, anchor, a, b, d1, d2) {
   const out = []; if (!anchor && freq !== 'semi') return out;
   const clamp = (y, m, d) => new Date(Date.UTC(y, m, Math.min(d, new Date(Date.UTC(y, m + 1, 0)).getUTCDate())));
+  const A0 = anchor ? pd(anchor) : null; if (A0) a = new Date(Math.max(a, A0));
   if (freq === 'weekly' || freq === 'biweekly') { const st = freq === 'weekly' ? 7 : 14, A = pd(anchor); let n = Math.ceil(Math.round((a - A) / 864e5) / st), x = addD(A, n * st); while (x <= b) { if (x >= a) out.push(dk(x)); x = addD(x, st); } return out; }
   if (freq === 'semi') { for (let y = a.getUTCFullYear(), m = a.getUTCMonth(); new Date(Date.UTC(y, m, 1)) <= b; m++) [d1 || 1, d2 || 15].forEach(d => { const x = clamp(y, m, d); if (x >= a && x <= b) out.push(dk(x)); }); return out.sort(); }
   const A = pd(anchor);
@@ -39,7 +40,7 @@ export function repeats(freq, anchor, a, b, d1, d2) {
 
 /* ---- what is due for one person right now ----
    S = everything read for this planner; p = 'a' | 'b'; L = local time; prefs = their switches */
-export function due(S, p, L, prefs, lastSeen) {
+export function due(S, p, L, prefs, lastSeen, sinceRun = 10) {
   const out = [], other = p === 'a' ? 'b' : 'a', NM = q => (S.people[q] && S.people[q].name) || (q === 'a' ? 'You' : 'Them'), awake = L.mins >= 7 * 60 && L.mins < 22 * 60;
   const tomorrow = dk(addD(pd(L.dk), 1)), url = h => `${APP}?s=${S.sid}#${h}`;
   /* 1. plan reminders: things with a time, a little before they start */
@@ -47,23 +48,23 @@ export function due(S, p, L, prefs, lastSeen) {
     const lead = +prefs.lead || 30, ev = [];
     S.plans.forEach(x => { if (!x.t || (x.who && x.who !== 'both' && x.who !== p)) return; if (x.d === L.dk) ev.push({ ...x, at: mins(x.t), id: 'p' + x.id }); else if (x.d === tomorrow) ev.push({ ...x, at: mins(x.t) + 1440, id: 'p' + x.id }); });
     [[L.dk, 0], [tomorrow, 1440]].forEach(([d, off]) => { const ex = (S.days[`${p}_${d}`] || {}).extra || {}; Object.entries(ex).forEach(([id, v]) => { if (v && v.t && v.txt) ev.push({ txt: v.txt, t: v.t, e: v.e, d, at: mins(v.t) + off, id: 'x' + id, mine: true }); }); });
-    ev.forEach(x => { const left = x.at - L.mins; if (left <= lead && left > -10) out.push({ key: `rem:${x.d}:${x.id}`, title: x.txt, body: `${left <= 1 ? 'Starting now' : 'In ' + left + ' min'} \u00b7 ${fmtT(x.t)}${x.e ? '\u2013' + fmtT(x.e) : ''}${x.who === 'both' ? ' \u00b7 with ' + NM(other) : ''}`, tag: 'rem-' + x.id, url: url('plans') }); });
+    const late = Math.min(90, Math.max(10, sinceRun + 10)); ev.forEach(x => { const left = x.at - L.mins; if (left <= lead && left > -late) out.push({ key: `rem:${x.d}:${x.id}`, title: x.txt, body: `${left < -1 ? 'Started ' + (-left) + ' min ago' : left <= 1 ? 'Starting now' : 'In ' + left + ' min'} \u00b7 ${fmtT(x.t)}${x.e ? '\u2013' + fmtT(x.e) : ''}${x.who === 'both' ? ' \u00b7 with ' + NM(other) : ''}`, tag: 'rem-' + x.id, url: url('plans') }); });
   }
   if (!awake) return out;
   /* 2. what the other person did since the last run */
   if (prefs.partner !== false) {
-    const acts = S.acts.filter(a => a.by === other && a.at > lastSeen).sort((a, b) => a.at - b.at), notes = S.notes.filter(n => n.by === other && n.at > lastSeen);
-    notes.forEach(n => out.push({ key: 'note:' + n.id, title: `${NM(other)} left you a note`, body: n.txt || '', tag: 'note', url: url('today') }));
+    const acts = S.acts.filter(a => a.by === other && a.at > lastSeen && a.kind !== 'note').sort((a, b) => a.at - b.at), notes = S.notes.filter(n => n.by === other && n.at > lastSeen);
+    notes.forEach(n => out.push({ key: 'note:' + n.id, title: `${NM(other)} left you a note`, body: n.txt || '', tag: 'note-' + n.id, url: url('today') }));
     if (acts.length > 3) out.push({ key: 'acts:' + acts[acts.length - 1].id, title: NM(other), body: `${acts.length} new things, latest: ${acts[acts.length - 1].txt}`, tag: 'acts', url: url('today') });
-    else acts.forEach(a => out.push({ key: 'act:' + a.id, title: NM(other), body: cap(a.txt), tag: 'act-' + a.id, url: url(a.kind === 'plan' ? 'plans' : 'today') }));
+    else acts.forEach(a => out.push({ key: 'act:' + a.id + ':' + a.at, title: NM(other), body: cap(a.txt), tag: 'act-' + a.id, url: url(a.kind === 'plan' ? 'plans' : 'today') }));
   }
   /* 3. pets: a nudge if something hasn't happened yet */
   if (prefs.pets !== false) {
     const pets = S.pets, lg = S.petlog, at = (h, m) => L.mins >= h * 60 + m && L.mins < h * 60 + m + 90;
     const not = t => pets.filter(x => (PTASK[x.kind] || PTASK.other).includes(t) && !(lg[`${x.id}_${t}`] && lg[`${x.id}_${t}`].by));
     const checks = [['bfast', 10, 0, 'am', n => `${names(n)} ${n.length > 1 ? "haven't" : "hasn't"} had breakfast yet`], ['water', 12, 0, 'water', n => `${names(n)} could use fresh water`], ['dinner', 19, 30, 'pm', n => `${names(n)} ${n.length > 1 ? "haven't" : "hasn't"} had dinner yet`], ['litter', 20, 30, 'litter', n => `${names(n)}\u2019s litter box hasn't been cleaned today`]];
-    checks.forEach(([k, h, m, t, msg]) => { if (!at(h, m)) return; const n = not(t).map(x => x.name); if (n.length) out.push({ key: `pet:${L.dk}:${k}`, title: msg(n), body: 'Tap to check it off', tag: 'pet-' + k, url: url('clean') }); });
-    [[13, 0], [18, 0]].forEach(([h, m]) => { if (!at(h, m)) return; pets.filter(x => x.kind === 'dog').forEach(x => { const outs = Object.entries(lg[`${x.id}_out`] || {}).filter(([, v]) => v && v.by).map(([k]) => +k), last = outs.length ? Math.max(...outs) : 0; if (S.now - last > 4 * 3600e3) out.push({ key: `pet:${L.dk}:out${h}:${x.id}`, title: `${x.name} hasn't been out ${last ? 'in a while' : 'yet today'}`, body: last ? 'Last time was over 4 hours ago' : 'Tap to log a trip outside', tag: 'pet-out-' + x.id, url: url('clean') }); }); });
+    checks.forEach(([k, h, m, t, msg]) => { if (!at(h, m)) return; const n = not(t).map(x => x.name); if (n.length) out.push({ key: `pet:${L.dk}:${k}`, title: msg(n), body: 'Tap to check it off', tag: 'pet-' + k, url: url('pets') }); });
+    [[13, 0], [18, 0]].forEach(([h, m]) => { if (!at(h, m)) return; pets.filter(x => x.kind === 'dog').forEach(x => { const outs = Object.entries(lg[`${x.id}_out`] || {}).filter(([, v]) => v && v.by).map(([k]) => +k), last = outs.length ? Math.max(...outs) : 0; if (S.now - last > 4 * 3600e3) out.push({ key: `pet:${L.dk}:out${h}:${x.id}`, title: `${x.name} hasn't been out ${last ? 'in a while' : 'yet today'}`, body: last ? 'Last time was over 4 hours ago' : 'Tap to log a trip outside', tag: 'pet-out-' + x.id, url: url('pets') }); }); });
   }
   /* 4. money: payday morning, and subscriptions the evening before they charge */
   if (prefs.money !== false) {
@@ -103,14 +104,16 @@ async function main() {
     let maxAt = lastSeen; S.acts.concat(S.notes).forEach(x => { if (x.at > maxAt) maxAt = x.at; });
     for (const p of ['a', 'b']) {
       const mine = subs.filter(s => s.p === p); if (!mine.length) continue;
-      const prefs = mine[0].prefs || {}, L = local(mine[0].tz || tz, now), msgs = due(S, p, L, prefs, lastSeen).filter(x => !sent[`${p}|${x.key}`]);
+      const prefs = { ...(mine[0].prefs || {}), lead: mine[0].lead || 30 }, L = local(mine[0].tz || tz, now), msgs = due(S, p, L, prefs, lastSeen, st.ran ? (now - st.ran) / 60000 : 10).filter(x => !sent[`${p}|${x.key}`]);
       /* "send me a test" from the app */
       for (const s of mine) if (s.test && s.test > (s.testSent || 0)) { await push(s, { title: 'Notifications are on', body: 'This phone will get planner reminders.', tag: 'test', url: `${APP}?s=${sid}#today` }); await s.ref.set({ testSent: now }, { merge: true }); }
       for (const x of msgs) { for (const s of mine) await push(s, x); sent[`${p}|${x.key}`] = now; }
       if (msgs.length) console.log(`${sid.slice(0, 4)}\u2026 ${p}: sent ${msgs.length}`);
     }
     for (const k of Object.keys(sent)) if (now - sent[k] > 3 * 864e5) delete sent[k];
-    await stRef.set({ sent, lastSeen: maxAt, ran: now });
+    /* overnight, hold on to new activity so it arrives in the morning */
+    const awake = L0.mins >= 7 * 60 && L0.mins < 22 * 60;
+    await stRef.set({ sent, lastSeen: awake ? maxAt : lastSeen, ran: now });
   }
 }
 async function push(s, x) {
