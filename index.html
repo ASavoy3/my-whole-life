@@ -1431,7 +1431,7 @@ function repOf(c){let m,R=null;const s=c;
  if((R&&R.rep=='y')||(!R&&/\b(?:birthday|bday|b-day|anniversary)\b/i.test(s)&&!/\b(?:card|gift|present|cake|party|dinner|shopping|balloons?|wrap|buy|get|order|pick up|plan)\b/i.test(s)))if(/\bfeb(?:ruary)?\.?\s+29(?:th)?\b|\b0?2\/29\b/i.test(s)){R=R||{rep:'y',bday:true,c:s};R.d='2024-02-29';R.fd=1}
  if(R){}else if(/\b(?:birthday|bday|b-day|anniversary)\b/i.test(s)&&!/\b(?:card|gift|present|cake|party|dinner|shopping|balloons?|wrap|buy|get|order|pick up|plan)\b/i.test(s))R={rep:'y',bday:true,c:s};
  if(R)R.c=R.c.replace(/\s{2,}/g,' ');return R}
-/* "Maya can you grab filters", "ask Carly to call the vet", "Carly needs to…": a to-do for your partner */
+/* "Carly can you grab filters", "ask Carly to call the vet", "Carly needs to…": a to-do for your partner */
 function askOf(c){const n=NM(THEM());if(!n||/^Person \d$/.test(n))return null;const N=escRe(n),m=c.match(new RegExp(`^\\s*(?:(?:hey|hi|ok|okay)[,\\s]+)?(?:${N}[,:\\s]+(?:can|could|would|will) you(?:\\s+please)?\\s+|(?:please\\s+)?(?:ask|remind|have|get) ${N} to\\s+|${N}\\s+(?:needs to|has to|must|gotta)\\s+|(?:for\\s+)?${N}\\s*:\\s*)`,'i'));
  if(!m)return null;const rest=c.slice(m[0].length).replace(/\s*\?+\s*$/,'').replace(/\s+(?:please|pls|for me|thanks|thank you)\s*$/i,'');if(!rest.trim())return null;
  if(/:\s*$/.test(m[0])&&!/^\s*(?:please\s+)?(?:get|grab|buy|call|pick|take|pay|clean|do|make|book|text|email|feed|walk|wash|bring|send|remember|don'?t forget|return|drop|order|schedule|fix|empty|vacuum|mow|water|cancel|sign|mail|check)\b/i.test(rest))return{c:rest,note:true};return{c:rest}}
