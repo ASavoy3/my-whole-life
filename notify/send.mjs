@@ -40,13 +40,26 @@ export function repeats(freq, anchor, a, b, d1, d2) {
 
 /* ---- what is due for one person right now ----
    S = everything read for this planner; p = 'a' | 'b'; L = local time; prefs = their switches */
+/* does a plan happen on day k? (weekly, every 2 weeks, monthly, yearly; same rules as the app) */
+export function occurs(x, k) {
+  const R = { d: 1, w: 1, w2: 1, m: 1, y: 1 };
+  if (x.de && !x.rep) return k >= x.d && k <= x.de;
+  if (!x.rep || !R[x.rep]) return x.d === k;
+  if (x.rep === 'd') return k >= x.d && !(x.until && k > x.until) && !(x.skip && x.skip[k]);
+  if (k < x.d || (x.until && k > x.until) || (x.skip && x.skip[k])) return false;
+  const a = pd(x.d), b = pd(k), n = Math.round((b - a) / 864e5);
+  if (x.rep === 'w' || x.rep === 'w2') return n % (x.rep === 'w' ? 7 : 14) === 0;
+  const last = new Date(Date.UTC(b.getUTCFullYear(), b.getUTCMonth() + 1, 0)).getUTCDate(), dayOk = b.getUTCDate() === Math.min(a.getUTCDate(), last);
+  if (x.rep === 'm') return dayOk;
+  return b.getUTCMonth() === a.getUTCMonth() && dayOk;
+}
 export function due(S, p, L, prefs, lastSeen, sinceRun = 10) {
   const out = [], other = p === 'a' ? 'b' : 'a', NM = q => (S.people[q] && S.people[q].name) || (q === 'a' ? 'You' : 'Them'), awake = L.mins >= 7 * 60 && L.mins < 22 * 60;
   const tomorrow = dk(addD(pd(L.dk), 1)), url = h => `${APP}?s=${S.sid}#${h}`;
   /* 1. plan reminders: things with a time, a little before they start */
   if (prefs.plans !== false) {
     const lead = +prefs.lead || 30, ev = [];
-    S.plans.forEach(x => { if (!x.t || (x.who && x.who !== 'both' && x.who !== p)) return; if (x.d === L.dk) ev.push({ ...x, at: mins(x.t), id: 'p' + x.id }); else if (x.d === tomorrow) ev.push({ ...x, at: mins(x.t) + 1440, id: 'p' + x.id }); });
+    S.plans.forEach(x => { if (!x.t || (x.who && x.who !== 'both' && x.who !== p)) return; const r = x.rep ? ':' : ''; if (occurs(x, L.dk)) ev.push({ ...x, at: mins(x.t), id: 'p' + x.id + (r && r + L.dk) }); else if (occurs(x, tomorrow)) ev.push({ ...x, at: mins(x.t) + 1440, id: 'p' + x.id + (r && r + tomorrow) }); });
     [[L.dk, 0], [tomorrow, 1440]].forEach(([d, off]) => { const ex = (S.days[`${p}_${d}`] || {}).extra || {}; Object.entries(ex).forEach(([id, v]) => { if (v && v.t && v.txt) ev.push({ txt: v.txt, t: v.t, e: v.e, d, at: mins(v.t) + off, id: 'x' + id, mine: true }); }); });
     const late = Math.min(90, Math.max(10, sinceRun + 10)); ev.forEach(x => { const left = x.at - L.mins; if (left <= lead && left > -late) out.push({ key: `rem:${x.d}:${x.id}`, title: x.txt, body: `${left < -1 ? 'Started ' + (-left) + ' min ago' : left <= 1 ? 'Starting now' : 'In ' + left + ' min'} \u00b7 ${fmtT(x.t)}${x.e ? '\u2013' + fmtT(x.e) : ''}${x.who === 'both' ? ' \u00b7 with ' + NM(other) : ''}`, tag: 'rem-' + x.id, url: url('plans') }); });
   }
@@ -77,7 +90,7 @@ export function due(S, p, L, prefs, lastSeen, sinceRun = 10) {
 
 /* ---- the run ---- */
 async function main() {
-  if (!process.env.FIREBASE_SA) { console.log('FIREBASE_SA secret is not set yet, so there is nothing to do.'); return; }
+  if (!process.env.FIREBASE_SA) { console.log('::warning title=Notifications are off::The FIREBASE_SA secret is not set yet, so no reminders were sent. Add it under Settings > Secrets and variables > Actions.'); return; }
   const { initializeApp, cert } = await import('firebase-admin/app');
   const { getFirestore } = await import('firebase-admin/firestore');
   initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) });
@@ -86,17 +99,24 @@ async function main() {
   if (!V || !V.publicKey) { V = webpush.generateVAPIDKeys(); await vref.set(V); console.log('Made new push keys.'); }
   webpush.setVapidDetails(APP, V.publicKey, V.privateKey);
   const now = Date.now();
+  let failed = 0;
   for (const sp of await db.collection('spaces').listDocuments()) {
+    try { await runSpace(db, sp, V, now); } catch (e) { failed++; console.log(`::error::Planner ${sp.id.slice(0, 4)}\u2026 failed: ${e && e.message || e}`); }
+  }
+  if (failed) console.log(`${failed} planner(s) had a problem this run; the others were sent.`);
+}
+async function runSpace(db, sp, V, now) {
     const sid = sp.id, base = sp.path;
+    if (((await sp.get()).data() || {}).moved) return;
     const meta = db.doc(`${base}/meta/push`), m = (await meta.get()).data();
     if (!m || m.key !== V.publicKey) await meta.set({ key: V.publicKey }, { merge: true });
     const subs = (await db.collection(`${base}/push`).get()).docs.map(d => ({ id: d.id, ref: d.ref, ...d.data() })).filter(s => s.sub && (s.p === 'a' || s.p === 'b'));
-    if (!subs.length) continue;
+    if (!subs.length) return;
     const stRef = db.doc(`${base}/meta/pushstate`), st = (await stRef.get()).data() || {}, sent = st.sent || {}, lastSeen = st.lastSeen || now;
     const tz = (subs.find(s => s.tz) || {}).tz || 'America/Chicago', L0 = local(tz, now), d1 = dk(addD(pd(L0.dk), 1)), d0 = dk(addD(pd(L0.dk), -1));
     const col = async c => (await db.collection(`${base}/${c}`).get()).docs.map(d => ({ id: d.id, ...d.data() }));
     const get = async p => (await db.doc(`${base}/${p}`).get()).data() || null;
-    const S = { sid, now, people: ((await sp.get()).data() || {}).people || {}, plans: (await db.collection(`${base}/plans`).where('d', 'in', [d0, L0.dk, d1]).get()).docs.map(d => ({ id: d.id, ...d.data() })),
+    const S = { sid, now, people: ((await sp.get()).data() || {}).people || {}, plans: [...(await db.collection(`${base}/plans`).where('d', 'in', [d0, L0.dk, d1]).get()).docs, ...(await db.collection(`${base}/plans`).where('rep', 'in', ['d', 'w', 'w2', 'm', 'y']).get()).docs].filter((d, i, a) => a.findIndex(z => z.id === d.id) === i).map(d => ({ id: d.id, ...d.data() })),
       acts: (await db.collection(`${base}/acts`).where('at', '>', lastSeen).get()).docs.map(d => ({ id: d.id, ...d.data() })),
       notes: (await db.collection(`${base}/notes`).where('at', '>', lastSeen).get()).docs.map(d => ({ id: d.id, ...d.data() })),
       days: {}, money: { a: await get('money/a'), b: await get('money/b') }, petlog: (await get(`petlog/${L0.dk}`)) || {}, pets: ((await get('pets/list')) || {}).list || PSEED };
@@ -114,7 +134,6 @@ async function main() {
     /* overnight, hold on to new activity so it arrives in the morning */
     const awake = L0.mins >= 7 * 60 && L0.mins < 22 * 60;
     await stRef.set({ sent, lastSeen: awake ? maxAt : lastSeen, ran: now });
-  }
 }
 async function push(s, x) {
   try { await webpush.sendNotification(s.sub, JSON.stringify(x), { TTL: 3600, urgency: 'high', topic: (x.tag || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32) || undefined }); }

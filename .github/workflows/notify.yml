@@ -1,5 +1,7 @@
 name: Phone notifications
-# Checks the planner every 10 minutes and sends any reminders that are due.
+# Checks the planner and sends any reminders that are due.
+# GitHub's own timer below is slow (often hours apart), so an outside timer (cron-job.org) also starts this
+# every 10 minutes through workflow_dispatch. See README.md, "Make reminders arrive on time".
 # Needs one repository secret: FIREBASE_SA (the Firebase service account key file's contents).
 on:
   schedule:
@@ -19,7 +21,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --prefix notify --no-audit --no-fund --loglevel=error
+      - run: npm ci --prefix notify --no-audit --no-fund --loglevel=error
       - run: node notify/send.mjs
         env:
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
